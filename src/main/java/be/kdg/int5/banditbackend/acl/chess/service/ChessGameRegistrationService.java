@@ -2,34 +2,37 @@ package be.kdg.int5.banditbackend.acl.chess.service;
 
 import be.kdg.int5.banditbackend.acl.chess.dtos.AvailableAchievementDto;
 import be.kdg.int5.banditbackend.acl.chess.dtos.GameRegisteredMessage;
-import be.kdg.int5.banditbackend.platform.port.in.game.register.RegisterExternalGameCommand;
-import be.kdg.int5.banditbackend.platform.port.in.game.register.RegisterExternalGameUseCase;
+import be.kdg.int5.banditbackend.common.events.ExternalGameRegistrationRequestedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.UUID;
 
+/**
+ * Handles chess game registration messages from external Chess service.
+ * Publishes events for platform integration instead of directly calling ports.
+ */
 @Service
 public class ChessGameRegistrationService {
 
     private static final Logger log = LoggerFactory.getLogger(ChessGameRegistrationService.class);
 
-    private final RegisterExternalGameUseCase registerExternalGameUseCase;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ChessGameRegistrationService(RegisterExternalGameUseCase registerExternalGameUseCase) {
-        this.registerExternalGameUseCase = registerExternalGameUseCase;
+    public ChessGameRegistrationService(ApplicationEventPublisher eventPublisher) {
+        this.eventPublisher = eventPublisher;
     }
 
     public void registerChessGame(GameRegisteredMessage message) {
-        RegisterExternalGameCommand command = toCommand(message);
-        UUID gameId = registerExternalGameUseCase.registerGame(command);
-        log.info("Chess game registration completed: {}", gameId);
+        ExternalGameRegistrationRequestedEvent event = toEvent(message);
+        eventPublisher.publishEvent(event);
+        log.info("Published ExternalGameRegistrationRequestedEvent for Chess game registration");
     }
 
-    private RegisterExternalGameCommand toCommand(GameRegisteredMessage message) {
-        List<RegisterExternalGameCommand.AchievementDefinition> achievements = null;
+    private ExternalGameRegistrationRequestedEvent toEvent(GameRegisteredMessage message) {
+        List<ExternalGameRegistrationRequestedEvent.AchievementDefinition> achievements = null;
 
         if (message.availableAchievements() != null) {
             achievements = message.availableAchievements().stream()
@@ -37,7 +40,7 @@ public class ChessGameRegistrationService {
                     .toList();
         }
 
-        return new RegisterExternalGameCommand(
+        return new ExternalGameRegistrationRequestedEvent(
                 message.registrationId(),
                 "Chess",
                 "A classic two-player strategy board game",
@@ -50,8 +53,8 @@ public class ChessGameRegistrationService {
         );
     }
 
-    private RegisterExternalGameCommand.AchievementDefinition toAchievementDefinition(AvailableAchievementDto dto) {
-        return new RegisterExternalGameCommand.AchievementDefinition(
+    private ExternalGameRegistrationRequestedEvent.AchievementDefinition toAchievementDefinition(AvailableAchievementDto dto) {
+        return new ExternalGameRegistrationRequestedEvent.AchievementDefinition(
                 dto.code(),
                 dto.description(),
                 dto.code() // criteria defaults to code

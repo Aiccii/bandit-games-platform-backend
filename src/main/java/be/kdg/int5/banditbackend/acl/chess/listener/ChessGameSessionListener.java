@@ -4,9 +4,8 @@ import be.kdg.int5.banditbackend.acl.chess.config.ChessRabbitMQTopology;
 import be.kdg.int5.banditbackend.acl.chess.dtos.GameCreatedMessage;
 import be.kdg.int5.banditbackend.acl.chess.dtos.GameEndedMessage;
 import be.kdg.int5.banditbackend.acl.chess.dtos.GameUpdatedMessage;
+import be.kdg.int5.banditbackend.acl.chess.service.ChessPlatformGameIdCache;
 import be.kdg.int5.banditbackend.acl.chess.service.ChessSessionService;
-import be.kdg.int5.banditbackend.platform.domain.game.Game;
-import be.kdg.int5.banditbackend.platform.port.out.game.LoadGamePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -14,26 +13,31 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
+/**
+ * Listens for chess game session events from external Chess service via RabbitMQ.
+ * Uses the cached platform game ID instead of calling platform ports directly.
+ */
 @Component
 public class ChessGameSessionListener {
 
     private static final Logger log = LoggerFactory.getLogger(ChessGameSessionListener.class);
 
     private final ChessSessionService sessionService;
-    private final LoadGamePort loadGamePort;
+    private final ChessPlatformGameIdCache gameIdCache;
 
-    public ChessGameSessionListener(ChessSessionService sessionService, LoadGamePort loadGamePort) {
+    public ChessGameSessionListener(ChessSessionService sessionService,
+                                     ChessPlatformGameIdCache gameIdCache) {
         this.sessionService = sessionService;
-        this.loadGamePort = loadGamePort;
+        this.gameIdCache = gameIdCache;
     }
 
     @RabbitListener(queues = ChessRabbitMQTopology.CHESS_GAME_CREATED_QUEUE)
     public void handleGameCreated(GameCreatedMessage message) {
         log.info("Received game.created: {}", message.gameId());
         try {
-            UUID platformGameId = findChessPlatformGameId();
+            UUID platformGameId = gameIdCache.getChessPlatformGameId();
             if (platformGameId == null) {
-                log.warn("Chess game not registered on platform, cannot create session");
+                log.warn("Chess game not registered on platform (no cached ID), cannot create session");
                 return;
             }
             sessionService.handleGameCreated(message, platformGameId);
@@ -63,15 +67,5 @@ public class ChessGameSessionListener {
             log.error("Error processing game.ended message: {}", e.getMessage(), e);
             throw e;
         }
-    }
-
-    private UUID findChessPlatformGameId() {
-        // Find the Chess game in platform by title
-        return loadGamePort.loadAllGames().stream()
-                .filter(game -> "Chess".equals(game.getTitle()))
-                .findFirst()
-                .map(Game::getId)
-                .map(gameId -> gameId.uuid())
-                .orElse(null);
     }
 }

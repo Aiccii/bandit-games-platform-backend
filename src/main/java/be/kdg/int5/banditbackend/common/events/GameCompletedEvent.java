@@ -1,12 +1,13 @@
-package be.kdg.int5.banditbackend.game.domain.events;
+package be.kdg.int5.banditbackend.common.events;
 
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
+import be.kdg.int5.banditbackend.common.domain.GameResult;
 
 import java.util.UUID;
 
 /**
  * Domain event published when a game session completes.
- * Used to trigger achievement evaluation for participants.
+ * Used to trigger achievement evaluation and stats updates for participants.
+ * Placed in common module so all modules (game, platform, acl) can use it.
  */
 public record GameCompletedEvent(
         UUID playerId,

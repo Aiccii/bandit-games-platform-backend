@@ -1,6 +1,6 @@
 package be.kdg.int5.banditbackend.game.adapters.out.playerstats;
 
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
+import be.kdg.int5.banditbackend.common.domain.GameResult;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

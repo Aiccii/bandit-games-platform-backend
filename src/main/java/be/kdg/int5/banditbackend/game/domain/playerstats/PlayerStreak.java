@@ -1,6 +1,6 @@
 package be.kdg.int5.banditbackend.game.domain.playerstats;
 
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
+import be.kdg.int5.banditbackend.common.domain.GameResult;
 import lombok.Getter;
 
 import java.util.UUID;

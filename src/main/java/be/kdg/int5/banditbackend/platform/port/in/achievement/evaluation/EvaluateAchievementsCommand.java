@@ -1,7 +1,7 @@
 package be.kdg.int5.banditbackend.platform.port.in.achievement.evaluation;
 
-import be.kdg.int5.banditbackend.game.domain.events.GameCompletedEvent;
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
+import be.kdg.int5.banditbackend.common.domain.GameResult;
+import be.kdg.int5.banditbackend.common.events.GameCompletedEvent;
 import org.springframework.util.Assert;
 
 import java.util.UUID;

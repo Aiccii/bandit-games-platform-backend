@@ -1,6 +1,6 @@
 package be.kdg.int5.banditbackend.game.adapters.out.playerstats;
 
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
+import be.kdg.int5.banditbackend.common.domain.GameResult;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

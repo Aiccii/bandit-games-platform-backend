@@ -1,6 +1,6 @@
 package be.kdg.int5.banditbackend.platform.core.achievement.evaluation;
 
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
+import be.kdg.int5.banditbackend.common.domain.GameResult;
 
 import java.util.UUID;
 

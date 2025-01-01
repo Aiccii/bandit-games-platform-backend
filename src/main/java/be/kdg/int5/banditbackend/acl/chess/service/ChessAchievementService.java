@@ -3,36 +3,32 @@ package be.kdg.int5.banditbackend.acl.chess.service;
 import be.kdg.int5.banditbackend.acl.chess.dtos.AchievementAcquiredMessage;
 import be.kdg.int5.banditbackend.acl.chess.persistence.ChessGameSessionJpaEntity;
 import be.kdg.int5.banditbackend.acl.chess.persistence.ChessGameSessionRepository;
-import be.kdg.int5.banditbackend.platform.domain.achievements.GameAchievement;
-import be.kdg.int5.banditbackend.platform.domain.game.GameId;
-import be.kdg.int5.banditbackend.platform.domain.user.UserId;
-import be.kdg.int5.banditbackend.platform.port.in.achievement.user.create.UnlockAchievementCommand;
-import be.kdg.int5.banditbackend.platform.port.in.achievement.user.create.UnlockAchievementResult;
-import be.kdg.int5.banditbackend.platform.port.in.achievement.user.create.UnlockAchievementUseCase;
-import be.kdg.int5.banditbackend.platform.port.out.achievement.game.LoadGameAchievementPort;
+import be.kdg.int5.banditbackend.common.events.ExternalAchievementUnlockRequestedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Handles chess achievement messages from external Chess service.
+ * Publishes events for platform integration instead of directly calling ports.
+ */
 @Service
 public class ChessAchievementService {
 
     private static final Logger log = LoggerFactory.getLogger(ChessAchievementService.class);
 
-    private final LoadGameAchievementPort loadGameAchievementPort;
-    private final UnlockAchievementUseCase unlockAchievementUseCase;
     private final ChessGameSessionRepository chessGameSessionRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ChessAchievementService(LoadGameAchievementPort loadGameAchievementPort,
-                                   UnlockAchievementUseCase unlockAchievementUseCase,
-                                   ChessGameSessionRepository chessGameSessionRepository) {
-        this.loadGameAchievementPort = loadGameAchievementPort;
-        this.unlockAchievementUseCase = unlockAchievementUseCase;
+    public ChessAchievementService(ChessGameSessionRepository chessGameSessionRepository,
+                                   ApplicationEventPublisher eventPublisher) {
         this.chessGameSessionRepository = chessGameSessionRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -69,32 +65,17 @@ public class ChessAchievementService {
         log.debug("Resolved platform user {} for achievement (from playerId: {})",
                 platformUserId, message.playerId() != null);
 
-        // 3. Find achievement by code (name field in our domain)
-        GameId gameId = GameId.of(platformGameId);
-        Optional<GameAchievement> achievementOpt = loadGameAchievementPort
-                .findByGameIdAndName(gameId, message.achievementType());
-
-        if (achievementOpt.isEmpty()) {
-            log.warn("Unknown achievement type: {} for game {}", message.achievementType(), platformGameId);
-            return;
-        }
-        GameAchievement achievement = achievementOpt.get();
-
-        // 4. Unlock achievement (already idempotent)
-        UnlockAchievementCommand command = new UnlockAchievementCommand(
-                UserId.of(platformUserId),
-                achievement.getAchievementId()
+        // 3. Publish event for platform to handle achievement unlock
+        ExternalAchievementUnlockRequestedEvent event = new ExternalAchievementUnlockRequestedEvent(
+                platformGameId,
+                platformUserId,
+                message.achievementType(),
+                message.gameId()
         );
 
-        UnlockAchievementResult result = unlockAchievementUseCase.unlockAchievement(command);
-
-        if (result.alreadyUnlocked()) {
-            log.debug("Achievement {} already unlocked for user {}",
-                    message.achievementType(), platformUserId);
-        } else {
-            log.info("Unlocked achievement {} for user {}",
-                    message.achievementType(), platformUserId);
-        }
+        eventPublisher.publishEvent(event);
+        log.info("Published ExternalAchievementUnlockRequestedEvent: {} for user {} in game {}",
+                message.achievementType(), platformUserId, platformGameId);
     }
 
     /**

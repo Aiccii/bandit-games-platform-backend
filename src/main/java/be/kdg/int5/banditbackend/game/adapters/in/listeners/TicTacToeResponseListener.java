@@ -2,10 +2,10 @@ package be.kdg.int5.banditbackend.game.adapters.in.listeners;
 
 import be.kdg.int5.banditbackend.common.config.RabbitMQTopology;
 import be.kdg.int5.banditbackend.common.events.GameStateReceivedEvent;
-import be.kdg.int5.banditbackend.game.domain.events.GameCompletedEvent;
+import be.kdg.int5.banditbackend.common.domain.GameResult;
+import be.kdg.int5.banditbackend.common.events.GameCompletedEvent;
 import be.kdg.int5.banditbackend.game.domain.playerstats.PlayerGameStats;
 import be.kdg.int5.banditbackend.game.domain.playerstats.PlayerStreak;
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
 import be.kdg.int5.banditbackend.game.domain.session.Session;
 import be.kdg.int5.banditbackend.game.domain.session.SessionId;
 import be.kdg.int5.banditbackend.game.domain.session.SessionStatus;

@@ -1,6 +1,6 @@
 package be.kdg.int5.banditbackend.platform.adapters.in.listeners;
 
-import be.kdg.int5.banditbackend.game.domain.events.GameCompletedEvent;
+import be.kdg.int5.banditbackend.common.events.GameCompletedEvent;
 import be.kdg.int5.banditbackend.platform.port.in.achievement.evaluation.EvaluateAchievementsCommand;
 import be.kdg.int5.banditbackend.platform.port.in.achievement.evaluation.EvaluateAchievementsUseCase;
 import lombok.extern.slf4j.Slf4j;

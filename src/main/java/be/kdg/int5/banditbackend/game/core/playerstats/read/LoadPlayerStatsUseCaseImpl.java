@@ -1,7 +1,7 @@
 package be.kdg.int5.banditbackend.game.core.playerstats.read;
 
+import be.kdg.int5.banditbackend.common.domain.GameResult;
 import be.kdg.int5.banditbackend.game.domain.playerstats.PlayerGameStats;
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
 import be.kdg.int5.banditbackend.game.port.in.playerstats.read.LoadPlayerStatsCommand;
 import be.kdg.int5.banditbackend.game.port.in.playerstats.read.LoadPlayerStatsUseCase;
 import be.kdg.int5.banditbackend.game.port.in.playerstats.read.PlayerStatsResult;

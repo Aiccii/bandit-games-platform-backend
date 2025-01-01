@@ -2,8 +2,8 @@ package be.kdg.int5.banditbackend.game.core.session.create;
 
 import be.kdg.int5.banditbackend.common.events.CreateGameRequestedEvent;
 import be.kdg.int5.banditbackend.common.events.PlayerInfoEvent;
+import be.kdg.int5.banditbackend.common.domain.GameResult;
 import be.kdg.int5.banditbackend.game.domain.playerstats.PlayerGameStats;
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
 import be.kdg.int5.banditbackend.game.domain.session.Session;
 import be.kdg.int5.banditbackend.game.domain.session.SessionId;
 import be.kdg.int5.banditbackend.game.domain.session.SessionStatus;

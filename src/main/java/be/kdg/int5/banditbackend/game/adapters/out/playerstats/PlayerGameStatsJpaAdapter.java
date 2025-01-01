@@ -1,7 +1,7 @@
 package be.kdg.int5.banditbackend.game.adapters.out.playerstats;
 
+import be.kdg.int5.banditbackend.common.domain.GameResult;
 import be.kdg.int5.banditbackend.game.domain.playerstats.PlayerGameStats;
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
 import be.kdg.int5.banditbackend.game.port.out.playerstats.LoadPlayerGameStatsPort;
 import be.kdg.int5.banditbackend.game.port.out.playerstats.SavePlayerGameStatsPort;
 import org.springframework.stereotype.Component;

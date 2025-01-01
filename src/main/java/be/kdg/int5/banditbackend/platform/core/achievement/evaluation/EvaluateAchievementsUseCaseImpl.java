@@ -1,6 +1,6 @@
 package be.kdg.int5.banditbackend.platform.core.achievement.evaluation;
 
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
+import be.kdg.int5.banditbackend.common.domain.GameResult;
 import be.kdg.int5.banditbackend.game.port.out.playerstats.LoadPlayerGameStatsPort;
 import be.kdg.int5.banditbackend.platform.domain.achievements.AchievementId;
 import be.kdg.int5.banditbackend.platform.domain.achievements.GameAchievement;

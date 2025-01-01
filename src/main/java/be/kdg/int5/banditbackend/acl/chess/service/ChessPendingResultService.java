@@ -2,16 +2,10 @@ package be.kdg.int5.banditbackend.acl.chess.service;
 
 import be.kdg.int5.banditbackend.acl.chess.persistence.ChessPendingResultJpaEntity;
 import be.kdg.int5.banditbackend.acl.chess.persistence.ChessPendingResultRepository;
-import be.kdg.int5.banditbackend.game.domain.playerstats.PlayerGameStats;
-import be.kdg.int5.banditbackend.game.domain.playerstats.PlayerStreak;
-import be.kdg.int5.banditbackend.game.domain.session.GameResult;
-import be.kdg.int5.banditbackend.game.port.out.playerstats.LoadPlayerStreakPort;
-import be.kdg.int5.banditbackend.game.port.out.playerstats.SavePlayerGameStatsPort;
-import be.kdg.int5.banditbackend.game.port.out.playerstats.SavePlayerStreakPort;
-import be.kdg.int5.banditbackend.platform.port.in.achievement.evaluation.EvaluateAchievementsCommand;
-import be.kdg.int5.banditbackend.platform.port.in.achievement.evaluation.EvaluateAchievementsUseCase;
+import be.kdg.int5.banditbackend.common.events.GameCompletedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +17,8 @@ import java.util.UUID;
  * Service for claiming pending chess results when users register on the platform.
  * Pending results are created when users play Chess externally with a UUID
  * that doesn't yet exist in the platform.
+ *
+ * Uses event-driven architecture to respect module boundaries.
  */
 @Service
 public class ChessPendingResultService {
@@ -30,21 +26,12 @@ public class ChessPendingResultService {
     private static final Logger log = LoggerFactory.getLogger(ChessPendingResultService.class);
 
     private final ChessPendingResultRepository pendingResultRepository;
-    private final SavePlayerGameStatsPort savePlayerGameStatsPort;
-    private final LoadPlayerStreakPort loadPlayerStreakPort;
-    private final SavePlayerStreakPort savePlayerStreakPort;
-    private final EvaluateAchievementsUseCase evaluateAchievementsUseCase;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ChessPendingResultService(ChessPendingResultRepository pendingResultRepository,
-                                      SavePlayerGameStatsPort savePlayerGameStatsPort,
-                                      LoadPlayerStreakPort loadPlayerStreakPort,
-                                      SavePlayerStreakPort savePlayerStreakPort,
-                                      EvaluateAchievementsUseCase evaluateAchievementsUseCase) {
+                                      ApplicationEventPublisher eventPublisher) {
         this.pendingResultRepository = pendingResultRepository;
-        this.savePlayerGameStatsPort = savePlayerGameStatsPort;
-        this.loadPlayerStreakPort = loadPlayerStreakPort;
-        this.savePlayerStreakPort = savePlayerStreakPort;
-        this.evaluateAchievementsUseCase = evaluateAchievementsUseCase;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -82,70 +69,35 @@ public class ChessPendingResultService {
     }
 
     /**
-     * Claims a single pending result.
+     * Claims a single pending result by publishing a GameCompletedEvent.
      */
     private void claimSingleResult(ChessPendingResultJpaEntity pending) {
         UUID playerId = pending.getPlayerId();
         UUID gameId = pending.getGameId();
         UUID sessionId = pending.getSessionId();
-        GameResult result = pending.getResult();
-        int moveCount = pending.getMoveCount();
 
-        // Save PlayerGameStats
-        PlayerGameStats gameRecord = PlayerGameStats.create(
+        // Publish GameCompletedEvent for platform integration
+        // The GameStatsRecordingListener and AchievementEvaluationListener will handle stats and achievements
+        GameCompletedEvent event = new GameCompletedEvent(
                 playerId,
                 gameId,
                 sessionId,
-                "pvp",
-                result
+                "pvp",  // Chess is PvP
+                pending.getResult(),
+                null,   // No AI difficulty
+                pending.getMoveCount(),
+                0       // Streak will be calculated by the listener
         );
-        savePlayerGameStatsPort.save(gameRecord);
-        log.debug("Claimed pending result: {} for player {} in game {} (session: {})",
-                result, playerId, gameId, sessionId);
 
-        // Update player streak
-        int currentStreak = updatePlayerStreak(playerId, gameId, result);
+        eventPublisher.publishEvent(event);
 
-        // Evaluate achievements
-        try {
-            EvaluateAchievementsCommand command = new EvaluateAchievementsCommand(
-                    playerId,
-                    gameId,
-                    sessionId,
-                    "pvp",
-                    result,
-                    null,  // No AI difficulty
-                    moveCount,
-                    currentStreak
-            );
-
-            List<UUID> unlocked = evaluateAchievementsUseCase.evaluateAndUnlock(command);
-
-            if (!unlocked.isEmpty()) {
-                log.info("Player {} unlocked {} achievements from pending result: {}",
-                        playerId, unlocked.size(), unlocked);
-            }
-        } catch (Exception e) {
-            log.error("Error evaluating achievements for pending result: {}", e.getMessage(), e);
-        }
+        log.debug("Published GameCompletedEvent for claimed pending result: {} for player {} in game {} (session: {})",
+                pending.getResult(), playerId, gameId, sessionId);
 
         // Mark as claimed
         pending.setClaimed(true);
         pending.setClaimedAt(LocalDateTime.now());
         pendingResultRepository.save(pending);
-    }
-
-    /**
-     * Updates the player's win streak.
-     */
-    private int updatePlayerStreak(UUID playerId, UUID gameId, GameResult result) {
-        PlayerStreak streak = loadPlayerStreakPort.findByPlayerIdAndGameId(playerId, gameId)
-                .orElseGet(() -> PlayerStreak.createNew(playerId, gameId));
-
-        int newStreak = streak.updateStreak(result);
-        savePlayerStreakPort.save(streak);
-
-        return newStreak;
     }
 
     /**
