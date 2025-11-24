@@ -1,0 +1,4 @@
+POST /auth/realms/your-realm/protocol/openid-connect/registrations
+Content-Type: application/x-www-form-urlencoded
+
+username=newuser&email=user@example.com&password=secret&firstName=John&lastName=Doe

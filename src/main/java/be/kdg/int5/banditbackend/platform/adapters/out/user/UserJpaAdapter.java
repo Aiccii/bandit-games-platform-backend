@@ -1,0 +1,110 @@
+package be.kdg.int5.banditbackend.platform.adapters.out.user;
+
+import be.kdg.int5.banditbackend.platform.domain.user.User;
+import be.kdg.int5.banditbackend.platform.domain.user.UserId;
+import be.kdg.int5.banditbackend.platform.port.out.user.CreateUserPort;
+import be.kdg.int5.banditbackend.platform.port.out.user.DeleteUserPort;
+import be.kdg.int5.banditbackend.platform.port.out.user.LoadUserPort;
+import be.kdg.int5.banditbackend.platform.port.out.user.UpdateUserPort;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+@Transactional
+public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserPort, DeleteUserPort {
+
+
+    private final UserJpaRepository repository;
+    private final UserMapper mapper;
+
+    public UserJpaAdapter(UserJpaRepository repository, UserMapper mapper) {
+        this.repository = repository;
+        this.mapper = mapper;
+    }
+
+
+    /**
+     * method to create a new user, to be used on user that we got from keycloak
+     *
+     * @param user the user object after it was translated from jwt token
+     * @return a new user object after it's creation
+     */
+    @Override
+    public User createUser(User user) {
+        UserJpaEntity jpaEntity = mapper.toJpaEntity(user);
+        return mapper.toDomainEntity(repository.save(jpaEntity));
+    }
+
+
+    /**
+     * this method loads one user
+     *
+     * @param email we read the user by their email since it's unique
+     * @return a user if found
+     */
+    @Override
+    public User loadUserByEmail(String email) {
+        return repository.findUserJpaEntityByEmail(email);
+    }
+
+    /**
+     * this method loads one user
+     *
+     * @param id we read the user by their id
+     * @return a user if found
+     */
+    @Override
+    public Optional<UserJpaEntity> loadUserById(UserId id) {
+        return repository.findById(id.uuid());
+    }
+
+
+    /**
+     * this method loads all users in our database
+     *
+     * @return all the users unfiltered
+     */
+    @Override
+    public List<User> loadAllUsers() {
+        return repository.findAll().stream()
+                .map(mapper::toDomainEntity).toList();
+    }
+
+
+    /**
+     * this method is called when we update a user details
+     *
+     * @param user needs the user object that has all user details
+     * @return
+     */
+    @Override
+    public User updateUser(User user) {
+
+        UserJpaEntity jpaEntity = loadUserById(user.getId())
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + user.getId()));
+
+        mapper.updateEntityFromDomain(user, jpaEntity);
+
+        repository.save(jpaEntity);
+
+        return mapper.toDomainEntity(jpaEntity);
+
+    }
+
+
+    /**
+     * method to delete the user from the database
+     *
+     * @param userId the user id that you want to delete
+     */
+    @Override
+    public void deleteUser(UserId userId) {
+        UserJpaEntity jpaEntity = loadUserById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
+        repository.delete(jpaEntity);
+    }
+
+}

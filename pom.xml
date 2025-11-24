@@ -153,6 +153,13 @@
             <version>3.0.0</version>
         </dependency>
 
+        <!-- for converting between jpa entities and domain entities -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+            <version>1.5.5.Final</version>
+        </dependency>
+
     </dependencies>
 
     <dependencyManagement>
