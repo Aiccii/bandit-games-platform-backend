@@ -1,4 +1,36 @@
-POST /auth/realms/your-realm/protocol/openid-connect/registrations
+### Step 1: Get admin token from master realm
+POST http://localhost:8180/realms/master/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
-username=newuser&email=user@example.com&password=secret&firstName=John&lastName=Doe
+client_id=admin-cli&username=admin&password=admin&grant_type=password
+
+> {%
+    // Capture access token from response
+    const data = JSON.parse(response.body);
+    client.global.set("accessToken", data.access_token);
+    client.log("Access token captured: " + data.access_token);
+%}
+
+### Step 2: create a new user in bandit-platform realm
+POST http://localhost:8180/admin/realms/bandit-platform/users
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJoVmdQeVYxdENXdG9ucEtHQjl0c0hQdXpZdTdtU1JjejgwWUs2bVdwNTlNIn0.eyJleHAiOjE3NjM5ODU2NDksImlhdCI6MTc2Mzk4NTU4OSwianRpIjoib25sdHJvOjY5ZDA5ZGFjLTAyOTUtY2IzZi1lYjhiLTE1ZjcyZDhiN2Y5OCIsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6ODE4MC9yZWFsbXMvbWFzdGVyIiwidHlwIjoiQmVhcmVyIiwiYXpwIjoiYWRtaW4tY2xpIiwic2lkIjoiYTg4Y2JmYWEtYTI5ZC00NDYwLWEzNGEtOGQ4OTI3NDRlZTQzIiwic2NvcGUiOiJwcm9maWxlIGVtYWlsIn0.TCPDE3Ujv0z45suPV5TaTDAYcsV1fJrioDl1xDos03Riop84iRJTScKQ72lOoBTZ8_c01BQv6P_0gzzZpDYsshwDYCRnO2uUeOiSCSDjQ4PnAzTr4MgT4W6UNz16ExjORsyeE0A2Z15InjOdqgAff1cNxN4L6C60WMwhSW-AFhO7QZpbe73z3Ty_5JaT-dtW4QOa16-1tAUdx3aE2rEOxiZB8ePoIQTZrum7FrUpSMx42fzUoOmNSy3GhF4Hnd4Haw8fDTSLwq7NgSK2ZmgrslKxpPas-RmU_nYrv0NHtijJsQxUAPTcZ8xf86H-G-czgkmHVNckski7m3cpUb3LMQ
+
+{
+  "username": "newuser",
+  "email": "user@example.com",
+  "firstName": "John",
+  "lastName": "Pork",
+  "enabled": true,
+  "credentials": [
+    {
+      "type": "password",
+      "value": "secret",
+      "temporary": false
+    }
+  ]
+}
+
+### Step 3 : we list users in bandit-platform realm to verify
+GET http://localhost:8180/admin/realms/bandit-platform/users
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJoVmdQeVYxdENXdG9ucEtHQjl0c0hQdXpZdTdtU1JjejgwWUs2bVdwNTlNIn0.eyJleHAiOjE3NjM5ODU2NDksImlhdCI6MTc2Mzk4NTU4OSwianRpIjoib25sdHJvOjY5ZDA5ZGFjLTAyOTUtY2IzZi1lYjhiLTE1ZjcyZDhiN2Y5OCIsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6ODE4MC9yZWFsbXMvbWFzdGVyIiwidHlwIjoiQmVhcmVyIiwiYXpwIjoiYWRtaW4tY2xpIiwic2lkIjoiYTg4Y2JmYWEtYTI5ZC00NDYwLWEzNGEtOGQ4OTI3NDRlZTQzIiwic2NvcGUiOiJwcm9maWxlIGVtYWlsIn0.TCPDE3Ujv0z45suPV5TaTDAYcsV1fJrioDl1xDos03Riop84iRJTScKQ72lOoBTZ8_c01BQv6P_0gzzZpDYsshwDYCRnO2uUeOiSCSDjQ4PnAzTr4MgT4W6UNz16ExjORsyeE0A2Z15InjOdqgAff1cNxN4L6C60WMwhSW-AFhO7QZpbe73z3Ty_5JaT-dtW4QOa16-1tAUdx3aE2rEOxiZB8ePoIQTZrum7FrUpSMx42fzUoOmNSy3GhF4Hnd4Haw8fDTSLwq7NgSK2ZmgrslKxpPas-RmU_nYrv0NHtijJsQxUAPTcZ8xf86H-G-czgkmHVNckski7m3cpUb3LMQ

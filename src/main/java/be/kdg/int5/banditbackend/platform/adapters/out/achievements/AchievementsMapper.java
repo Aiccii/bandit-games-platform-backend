@@ -12,6 +12,7 @@ import java.util.UUID;
 @Mapper(componentModel = "spring")
 public interface AchievementsMapper {
 
+
     /**
      * maps the normal domain entity to the jpa entity
      * @param achievements the normal object
@@ -27,7 +28,7 @@ public interface AchievementsMapper {
     Achievements toDomainEntity(AchievementsJpaEntity entity);
 
 
-
+    // the below code fixes the mapper bug of converting between the uuid the AchievementsId
     default UUID map(AchievementsId id) {
         return id == null ? null : id.uuid();
     }
