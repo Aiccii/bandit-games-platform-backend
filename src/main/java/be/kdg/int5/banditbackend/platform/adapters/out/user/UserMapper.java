@@ -1,10 +1,13 @@
 package be.kdg.int5.banditbackend.platform.adapters.out.user;
 
 import be.kdg.int5.banditbackend.platform.domain.user.User;
+import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
+
+import java.util.UUID;
 
 /**
  * this mapper class is used to map between the jpa entity and the domain entity
@@ -35,4 +38,15 @@ public interface UserMapper {
      */
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntityFromDomain(User user, @MappingTarget UserJpaEntity jpaEntity);
+
+
+
+    default UUID map(UserId id) {
+        return id == null ? null : id.uuid();
+    }
+
+    default UserId map(UUID uuid) {
+        return uuid == null ? null : new UserId(uuid);
+    }
+
 }

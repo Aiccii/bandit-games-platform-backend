@@ -1,7 +1,10 @@
 package be.kdg.int5.banditbackend.platform.adapters.out.game;
 
 import be.kdg.int5.banditbackend.platform.domain.game.Game;
+import be.kdg.int5.banditbackend.platform.domain.game.GameId;
 import org.mapstruct.Mapper;
+
+import java.util.UUID;
 
 /**
  * this mapper class is used to map between the jpa entity and the domain entity
@@ -22,5 +25,16 @@ public interface GameMapper {
      * @return a domain entity
      */
     Game toDomainEntity(GameJpaEntity entity);
+
+
+
+    default UUID map(GameId id) {
+        return id == null ? null : id.uuid();
+    }
+
+    default GameId map(UUID uuid) {
+        return uuid == null ? null : new GameId(uuid);
+    }
+
 
 }

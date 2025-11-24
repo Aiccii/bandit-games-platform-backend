@@ -1,6 +1,8 @@
 package be.kdg.int5.banditbackend.platform.core.user.read;
 
+import be.kdg.int5.banditbackend.platform.adapters.in.response.user.UserResponseMapper;
 import be.kdg.int5.banditbackend.platform.adapters.out.user.UserJpaEntity;
+import be.kdg.int5.banditbackend.platform.adapters.out.user.UserNotFoundException;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByIdCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByIdUseCase;
@@ -15,9 +17,12 @@ import java.util.Optional;
 public class LoadUserByIdUseCaseImpl implements LoadUserByIdUseCase {
 
     private final LoadUserPort loadUserPort;
+    private final UserResponseMapper userResponseMapper;
 
-    public LoadUserByIdUseCaseImpl(LoadUserPort loadUserPort) {
+
+    public LoadUserByIdUseCaseImpl(LoadUserPort loadUserPort, UserResponseMapper userResponseMapper) {
         this.loadUserPort = loadUserPort;
+        this.userResponseMapper = userResponseMapper;
     }
 
     /**
@@ -29,6 +34,9 @@ public class LoadUserByIdUseCaseImpl implements LoadUserByIdUseCase {
     @Override
     public Optional<User> loadUserById(LoadUserByIdCommand command) {
         log.info("Loading user by id {}", command);
-        return loadUserPort.loadUserById(command.id());
+        UserJpaEntity userJpaEntity = loadUserPort.loadUserById(command.id()).get();
+        return Optional.ofNullable(userResponseMapper.toDomainEntity(userJpaEntity));
     }
+
+    // possible 10 bounded contexts
 }
