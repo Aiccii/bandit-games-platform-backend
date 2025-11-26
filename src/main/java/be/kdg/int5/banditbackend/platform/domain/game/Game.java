@@ -4,5 +4,4 @@ public class Game {
 
     private GameId id;
 
-
 }

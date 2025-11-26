@@ -1,6 +1,5 @@
 package be.kdg.int5.banditbackend.platform.port.in.user.read;
 
-import be.kdg.int5.banditbackend.platform.adapters.out.user.UserJpaEntity;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
 
 import java.util.Optional;

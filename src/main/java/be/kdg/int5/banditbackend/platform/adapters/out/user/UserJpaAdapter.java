@@ -63,6 +63,18 @@ public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserP
 
 
     /**
+     * this method loads one user
+     *
+     * @param id we read the user by their keycloak id
+     * @return a user if found
+     */
+    @Override
+    public Optional<UserJpaEntity> loadUserByKeyCloakId(String id) {
+        return repository.findByKeycloakId(id);
+    }
+
+
+    /**
      * this method loads all users in our database
      *
      * @return all the users unfiltered

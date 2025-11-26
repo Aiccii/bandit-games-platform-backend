@@ -27,6 +27,19 @@ public interface LoadUserPort {
      */
     Optional<UserJpaEntity> loadUserById(UserId id);
 
+
+
+    /**
+     * this method loads one user
+     *
+     * @param id we read the user by their keycloak id
+     * @return a user if found
+     */
+    Optional<UserJpaEntity> loadUserByKeyCloakId(String id);
+
+
+
+
     /**
      * this method loads all users in our database
      * @return all the users unfiltered

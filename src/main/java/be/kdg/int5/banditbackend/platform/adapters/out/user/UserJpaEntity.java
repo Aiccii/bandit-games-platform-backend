@@ -29,6 +29,8 @@ public class UserJpaEntity {
 
     private Role role;
 
+    private String keycloakId;
+
     public UserJpaEntity() {
     }
 }
