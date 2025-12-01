@@ -1,13 +1,11 @@
 package be.kdg.int5.banditbackend.platform.port.out.user;
 
 import be.kdg.int5.banditbackend.platform.adapters.out.user.UserJpaEntity;
-import be.kdg.int5.banditbackend.platform.domain.achievements.AchievementsId;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 public interface LoadUserPort {
 

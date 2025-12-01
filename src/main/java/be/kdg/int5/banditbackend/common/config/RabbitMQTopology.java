@@ -13,7 +13,6 @@ public class RabbitMQTopology {
     public static final String BANDIT_GAME_ADDED = "game.added";
 
 
-
     @Bean
     TopicExchange banditEventsExchange() {
         return ExchangeBuilder
