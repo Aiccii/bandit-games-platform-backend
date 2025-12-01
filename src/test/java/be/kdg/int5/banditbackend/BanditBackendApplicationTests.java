@@ -6,7 +6,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Import;
 
 @SpringBootTest
-@Import(TestConfiguration.class)
+@Import(TestcontainersConfig.class)
 class BanditBackendApplicationTests {
 
     @Test
