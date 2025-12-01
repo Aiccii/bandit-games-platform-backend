@@ -14,6 +14,11 @@ compile-job:
   image: $DEFAULT_IMAGE_NAME
   script:
     - ./mvnw compile
+  artifacts:
+    paths:
+      - target/
+    expire_in: 1 hour
+    when: on_success
   rules:
     - if: '$CI_MERGE_REQUEST_ID'
       when: always
@@ -29,6 +34,8 @@ test-job:
   variables:
     DOCKER_HOST: "tcp://docker:2375"
     DOCKER_TLS_CERTDIR: ""
+  dependencies:
+    - compile-job
   artifacts:
     reports:
       junit:
