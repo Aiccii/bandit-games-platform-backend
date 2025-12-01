@@ -1,5 +1,6 @@
 stages:
   - compile
+  - test
 
 
 compile-job:
@@ -8,3 +9,8 @@ compile-job:
   script:
     - ./mvnw compile
 
+test-job:
+  stage: test
+  image: eclipse-temurin:21-jdk-alpine
+  script:
+    - ./mvnw test
