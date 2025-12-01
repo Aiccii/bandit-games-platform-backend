@@ -18,6 +18,11 @@ public class GameJpaEntity {
     private UUID id;
 
 
+    // the flow
+    // cycle lobby _> redricted to the game _> the gmae has start event and finish event,
+    // conmsumed and when the game finishes we see the result
+
+    // http request thur move for ai, need to know board status and current positions
 
     public GameJpaEntity() {
     }
