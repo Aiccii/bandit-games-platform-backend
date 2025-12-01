@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
-@Configuration(proxyBeanMethods = false)
+@Configuration
 public class TestcontainersConfig {
 
 
