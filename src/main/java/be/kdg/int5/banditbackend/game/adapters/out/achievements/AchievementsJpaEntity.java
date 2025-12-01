@@ -9,7 +9,7 @@ import lombok.Setter;
 import java.util.UUID;
 
 @Entity
-@Table(name = "achievements", schema = "bandit_platform")
+@Table(name = "achievements", schema = "bandit_game")
 @Getter
 @Setter
 public class AchievementsJpaEntity {

@@ -1,0 +1,10 @@
+stages:
+  - compile
+
+
+compile-job:
+  stage: compile
+  image: eclipse-temurin:25-jdk-alpine
+  script:
+    - ./mvnw compile
+
