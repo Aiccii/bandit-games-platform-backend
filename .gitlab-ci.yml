@@ -54,6 +54,8 @@ package-job:
   image: docker:27-cli
   services:
     - docker:27-dind
+  dependencies:
+    - compile-job
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
   script:
