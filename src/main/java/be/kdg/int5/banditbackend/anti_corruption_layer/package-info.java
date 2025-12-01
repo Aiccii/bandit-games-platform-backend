@@ -1,4 +1,4 @@
 @ApplicationModule
-package be.kdg.int5.banditbackend.blank_for_now;
+package be.kdg.int5.banditbackend.anti_corruption_layer;
 
 import org.springframework.modulith.ApplicationModule;

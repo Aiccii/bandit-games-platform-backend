@@ -32,3 +32,6 @@ build/
 ### VS Code ###
 .vscode/
 /.env
+/infrastructure/idp_mysql_data/
+/infrastructure/rabbitmq/
+/infrastructure/postgresql/

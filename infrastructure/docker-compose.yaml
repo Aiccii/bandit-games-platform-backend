@@ -1,4 +1,4 @@
-name: kdg
+name: bandit-backend
 
 services:
   app_postgres:
