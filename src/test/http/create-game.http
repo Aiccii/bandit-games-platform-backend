@@ -1,0 +1,15 @@
+POST http://localhost:8080/create-game
+Content-Type: application/json
+
+{
+  "title": "chess",
+  "description": "chess",
+  "numberOfPlayers": 0,
+  "gameType": "board",
+  "hasAi": true,
+  "aiLevels": ["east", "medium", "hard"]
+}
+
+###
+
+GET localhost:8080/all-games

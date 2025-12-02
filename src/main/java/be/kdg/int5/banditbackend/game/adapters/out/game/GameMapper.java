@@ -19,12 +19,12 @@ public interface GameMapper {
      */
     GameJpaEntity toJpaEntity(Game game);
 
-    /**
-     * maps the jpa entity into the domain entity
-     * @param entity the jpa entity
-     * @return a domain entity
-     */
-    Game toDomainEntity(GameJpaEntity entity);
+//    /**
+//     * maps the jpa entity into the domain entity
+//     * @param entity the jpa entity
+//     * @return a domain entity
+//     */
+//    Game toDomainEntity(GameJpaEntity entity);
 
 
 
@@ -35,6 +35,9 @@ public interface GameMapper {
     default GameId map(UUID uuid) {
         return uuid == null ? null : new GameId(uuid);
     }
+
+
+
 
 
 }

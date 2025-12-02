@@ -1,5 +1,6 @@
 package be.kdg.int5.banditbackend.game.adapters.out.game;
 
+import be.kdg.int5.banditbackend.game.adapters.in.response.game.GameResponseDto;
 import be.kdg.int5.banditbackend.game.domain.game.Game;
 import be.kdg.int5.banditbackend.game.domain.game.GameId;
 import be.kdg.int5.banditbackend.game.port.out.game.CreateGamePort;
@@ -35,7 +36,9 @@ public class GameJpaAdapter implements CreateGamePort, LoadGamePort, UpdateGameP
     @Override
     public Game createGame(Game game) {
         GameJpaEntity jpaEntity = mapper.toJpaEntity(game);
-        return mapper.toDomainEntity(repository.save(jpaEntity));
+        GameJpaEntity savedEntity = repository.save(jpaEntity);
+        Game gameMapped = GameResponseDto.fromEntity(savedEntity).toDomainEntity();
+        return gameMapped;
     }
 
 
@@ -59,7 +62,9 @@ public class GameJpaAdapter implements CreateGamePort, LoadGamePort, UpdateGameP
     @Override
     public List<Game> loadAllGames() {
         return repository.findAll().stream()
-                .map(mapper::toDomainEntity).toList();
+                .map(GameResponseDto::fromEntity)
+                .map(GameResponseDto::toDomainEntity)
+                .toList();
     }
 
 
