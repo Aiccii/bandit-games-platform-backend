@@ -1,9 +1,9 @@
-package be.kdg.int5.banditbackend.game.adapters.in.response.game;
+package be.kdg.int5.banditbackend.platform.adapters.in.response.game;
 
 
-import be.kdg.int5.banditbackend.game.adapters.out.game.GameJpaEntity;
-import be.kdg.int5.banditbackend.game.domain.game.Game;
-import be.kdg.int5.banditbackend.game.domain.game.GameId;
+import be.kdg.int5.banditbackend.platform.adapters.out.game.GameJpaEntity;
+import be.kdg.int5.banditbackend.platform.domain.game.Game;
+import be.kdg.int5.banditbackend.platform.domain.game.GameId;
 
 import java.util.List;
 import java.util.UUID;

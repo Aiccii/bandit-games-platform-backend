@@ -1,4 +1,4 @@
-package be.kdg.int5.banditbackend.game.adapters.out.game;
+package be.kdg.int5.banditbackend.platform.adapters.out.game;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

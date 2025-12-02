@@ -1,4 +1,4 @@
-package be.kdg.int5.banditbackend.game.adapters.out.game;
+package be.kdg.int5.banditbackend.platform.adapters.out.game;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;

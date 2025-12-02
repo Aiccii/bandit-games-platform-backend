@@ -1,7 +1,7 @@
-package be.kdg.int5.banditbackend.game.adapters.out.game;
+package be.kdg.int5.banditbackend.platform.adapters.out.game;
 
-import be.kdg.int5.banditbackend.game.domain.game.Game;
-import be.kdg.int5.banditbackend.game.domain.game.GameId;
+import be.kdg.int5.banditbackend.platform.domain.game.Game;
+import be.kdg.int5.banditbackend.platform.domain.game.GameId;
 import org.mapstruct.Mapper;
 
 import java.util.UUID;

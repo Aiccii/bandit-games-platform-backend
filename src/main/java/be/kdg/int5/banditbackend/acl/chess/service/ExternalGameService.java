@@ -1,4 +1,4 @@
-package be.kdg.int5.banditbackend.anti_corruption_layer_chess.service;
+package be.kdg.int5.banditbackend.acl.chess.service;
 
 public class ExternalGameService {
 

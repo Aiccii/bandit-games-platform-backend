@@ -1,12 +1,12 @@
-package be.kdg.int5.banditbackend.game.adapters.out.game;
+package be.kdg.int5.banditbackend.platform.adapters.out.game;
 
-import be.kdg.int5.banditbackend.game.adapters.in.response.game.GameResponseDto;
-import be.kdg.int5.banditbackend.game.domain.game.Game;
-import be.kdg.int5.banditbackend.game.domain.game.GameId;
-import be.kdg.int5.banditbackend.game.port.out.game.CreateGamePort;
-import be.kdg.int5.banditbackend.game.port.out.game.DeleteGamePort;
-import be.kdg.int5.banditbackend.game.port.out.game.LoadGamePort;
-import be.kdg.int5.banditbackend.game.port.out.game.UpdateGamePort;
+import be.kdg.int5.banditbackend.platform.adapters.in.response.game.GameResponseDto;
+import be.kdg.int5.banditbackend.platform.domain.game.Game;
+import be.kdg.int5.banditbackend.platform.domain.game.GameId;
+import be.kdg.int5.banditbackend.platform.port.out.game.CreateGamePort;
+import be.kdg.int5.banditbackend.platform.port.out.game.DeleteGamePort;
+import be.kdg.int5.banditbackend.platform.port.out.game.LoadGamePort;
+import be.kdg.int5.banditbackend.platform.port.out.game.UpdateGamePort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 

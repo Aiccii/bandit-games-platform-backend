@@ -1,9 +1,6 @@
-package be.kdg.int5.banditbackend.game.domain.game;
+package be.kdg.int5.banditbackend.platform.domain.game;
 
 
-
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package be.kdg.int5.banditbackend.game.domain.game;
+package be.kdg.int5.banditbackend.platform.domain.game;
 
 import java.util.UUID;
 
