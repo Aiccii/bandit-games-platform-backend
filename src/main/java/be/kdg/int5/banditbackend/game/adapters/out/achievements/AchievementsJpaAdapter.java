@@ -21,6 +21,7 @@ public class AchievementsJpaAdapter implements CreateAchievementsPort, LoadAchie
     private final AchievementsMapper mapper;
 
 
+
     public AchievementsJpaAdapter(AchievementsJpaRepository repository, AchievementsMapper mapper) {
         this.repository = repository;
         this.mapper = mapper;

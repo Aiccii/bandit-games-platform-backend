@@ -1,6 +1,7 @@
 package be.kdg.int5.banditbackend.platform.domain.lobby;
 
 
+import be.kdg.int5.banditbackend.platform.domain.game.GameId;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,7 +15,7 @@ public class Lobby {
 
     private LobbyId id;
 
-    // TODO add a game id : GameId
+    private GameId gameId;
 
     private UserId createdBy;
 
@@ -28,4 +29,26 @@ public class Lobby {
 
     private LocalDateTime createdAt;
 
+
+    public Lobby(LobbyId id, GameId gameId, UserId createdBy, List<UserId> participants, LobbyStatus status, int maxPlayers, int minPlayers, LocalDateTime createdAt) {
+        this.id = id;
+        this.gameId = gameId;
+        this.createdBy = createdBy;
+        this.participants = participants;
+        this.status = status;
+        this.maxPlayers = maxPlayers;
+        this.minPlayers = minPlayers;
+        this.createdAt = createdAt;
+    }
+
+
+    public Lobby(GameId gameId, UserId createdBy, List<UserId> participants, LobbyStatus status, int maxPlayers, int minPlayers, LocalDateTime createdAt) {
+        this.gameId = gameId;
+        this.createdBy = createdBy;
+        this.participants = participants;
+        this.status = status;
+        this.maxPlayers = maxPlayers;
+        this.minPlayers = minPlayers;
+        this.createdAt = createdAt;
+    }
 }

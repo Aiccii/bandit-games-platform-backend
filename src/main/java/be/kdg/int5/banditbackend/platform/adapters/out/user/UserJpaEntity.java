@@ -15,7 +15,6 @@ import java.util.UUID;
 @Setter
 public class UserJpaEntity {
 
-
     @Id
     private UUID id;
 
