@@ -1,9 +1,9 @@
-package be.kdg.int5.banditbackend.game.core.game.create;
+package be.kdg.int5.banditbackend.platform.core.game.create;
 
-import be.kdg.int5.banditbackend.game.domain.game.Game;
-import be.kdg.int5.banditbackend.game.port.in.game.create.CreateGameCommand;
-import be.kdg.int5.banditbackend.game.port.in.game.create.CreateGameUseCase;
-import be.kdg.int5.banditbackend.game.port.out.game.CreateGamePort;
+import be.kdg.int5.banditbackend.platform.domain.game.Game;
+import be.kdg.int5.banditbackend.platform.port.in.game.create.CreateGameCommand;
+import be.kdg.int5.banditbackend.platform.port.in.game.create.CreateGameUseCase;
+import be.kdg.int5.banditbackend.platform.port.out.game.CreateGamePort;
 import org.springframework.stereotype.Service;
 
 @Service

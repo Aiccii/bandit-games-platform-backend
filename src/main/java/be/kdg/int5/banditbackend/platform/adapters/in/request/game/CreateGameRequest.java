@@ -1,6 +1,4 @@
-package be.kdg.int5.banditbackend.game.adapters.in.request.game;
-
-import be.kdg.int5.banditbackend.game.domain.game.GameId;
+package be.kdg.int5.banditbackend.platform.adapters.in.request.game;
 
 import java.util.List;
 

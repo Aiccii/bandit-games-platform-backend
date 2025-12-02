@@ -1,6 +1,6 @@
-package be.kdg.int5.banditbackend.game.port.out.game;
+package be.kdg.int5.banditbackend.platform.port.out.game;
 
-import be.kdg.int5.banditbackend.game.domain.game.Game;
+import be.kdg.int5.banditbackend.platform.domain.game.Game;
 
 public interface UpdateGamePort {
 

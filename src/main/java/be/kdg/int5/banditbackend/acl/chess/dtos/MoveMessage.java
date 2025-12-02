@@ -1,4 +1,4 @@
-package be.kdg.int5.banditbackend.anti_corruption_layer_chess.dtos;
+package be.kdg.int5.banditbackend.acl.chess.dtos;
 
 public record MoveMessage() {
 
