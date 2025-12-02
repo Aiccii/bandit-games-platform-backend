@@ -1,4 +1,4 @@
 @ApplicationModule
-package be.kdg.int5.banditbackend.anti_corruption_layer_chess;
+package be.kdg.int5.banditbackend.acl;
 
 import org.springframework.modulith.ApplicationModule;
