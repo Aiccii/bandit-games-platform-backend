@@ -1,6 +1,5 @@
 package be.kdg.int5.banditbackend.platform.core.user.read;
 
-import be.kdg.int5.banditbackend.platform.adapters.in.response.user.UserResponseDto;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByIdCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByIdUseCase;
@@ -16,7 +15,6 @@ public class LoadUserByIdUseCaseImpl implements LoadUserByIdUseCase {
 
     private final LoadUserPort loadUserPort;
 
-
     public LoadUserByIdUseCaseImpl(LoadUserPort loadUserPort) {
         this.loadUserPort = loadUserPort;
     }
@@ -30,11 +28,6 @@ public class LoadUserByIdUseCaseImpl implements LoadUserByIdUseCase {
     @Override
     public Optional<User> loadUserById(LoadUserByIdCommand command) {
         log.info("Loading user by id {}", command.id());
-
-        return loadUserPort.loadUserById(command.id())
-                .map(entity ->
-                        UserResponseDto.fromEntity(entity).toDomainEntity());
+        return loadUserPort.loadUserById(command.id());
     }
-
-    // possible 10 bounded contexts
 }

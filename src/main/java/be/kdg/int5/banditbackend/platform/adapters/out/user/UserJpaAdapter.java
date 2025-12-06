@@ -58,8 +58,9 @@ public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserP
      * @return a user if found
      */
     @Override
-    public Optional<UserJpaEntity> loadUserById(UserId id) {
-        return repository.findById(id.uuid());
+    public Optional<User> loadUserById(UserId id) {
+        return repository.findById(id.uuid())
+                .map(mapper::toDomainEntity);
     }
 
 
@@ -95,16 +96,13 @@ public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserP
      */
     @Override
     public User updateUser(User user) {
-
-        UserJpaEntity jpaEntity = loadUserById(user.getId())
+        UserJpaEntity jpaEntity = repository.findById(user.getId().uuid())
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + user.getId()));
 
         mapper.updateEntityFromDomain(user, jpaEntity);
-
         repository.save(jpaEntity);
 
         return mapper.toDomainEntity(jpaEntity);
-
     }
 
 
@@ -115,7 +113,7 @@ public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserP
      */
     @Override
     public void deleteUser(UserId userId) {
-        UserJpaEntity jpaEntity = loadUserById(userId)
+        UserJpaEntity jpaEntity = repository.findById(userId.uuid())
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         repository.delete(jpaEntity);
     }
@@ -130,7 +128,7 @@ public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserP
      */
     @Override
     public User addGameToUserFavourites(UserId userId, GameId gameId) {
-        UserJpaEntity jpaEntity = loadUserById(userId)
+        UserJpaEntity jpaEntity = repository.findById(userId.uuid())
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         jpaEntity.markGameAsFavourite(gameId.uuid());
         repository.save(jpaEntity);

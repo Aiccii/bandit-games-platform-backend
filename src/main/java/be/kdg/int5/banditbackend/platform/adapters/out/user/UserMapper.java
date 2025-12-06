@@ -2,51 +2,90 @@ package be.kdg.int5.banditbackend.platform.adapters.out.user;
 
 import be.kdg.int5.banditbackend.platform.domain.user.User;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
-import org.mapstruct.BeanMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.springframework.stereotype.Component;
 
-import java.util.UUID;
+import java.util.HashSet;
 
 /**
- * this mapper class is used to map between the jpa entity and the domain entity
+ * Custom mapper class to map between the JPA entity and the domain entity.
  */
-@Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-public interface UserMapper {
+@Component
+public class UserMapper {
 
     /**
-     * maps the normal domain entity to the jpa entity
-     * @param user the normal object
-     * @return a jpa entity
+     * Maps the domain entity to the JPA entity.
+     *
+     * @param user the domain object
+     * @return a JPA entity
      */
-    UserJpaEntity toJpaEntity(User user);
+    public UserJpaEntity toJpaEntity(User user) {
+        if (user == null) {
+            return null;
+        }
+
+        return new UserJpaEntity(
+                user.getId() != null ? user.getId().uuid() : null,
+                user.getUsername(),
+                user.getEmail(),
+                user.getGivenName(),
+                user.getFamilyName(),
+                user.getRole(),
+                user.getKeycloakId(),
+                new HashSet<>()
+        );
+    }
 
     /**
-     * maps the jpa entity into the domain entity
-     * @param entity the jpa entity
+     * Maps the JPA entity to the domain entity.
+     *
+     * @param entity the JPA entity
      * @return a domain entity
      */
-    User toDomainEntity(UserJpaEntity entity);
+    public User toDomainEntity(UserJpaEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+
+        return new User(
+                entity.getId() != null ? new UserId(entity.getId()) : null,
+                entity.getUsername(),
+                entity.getEmail(),
+                entity.getGivenName(),
+                entity.getFamilyName(),
+                entity.getRole(),
+                entity.getKeycloakId()
+        );
+    }
 
     /**
-     * this method is used for updating an existing user,
-     * the annotation use is for the case of us having null values in the updated user
-     * it's to ignore them and not overwrite the not null values in our database
-     * @param user our domain user that we use to map
-     * @param jpaEntity our jpa entity that we want to map to
+     * Updates an existing JPA entity from a domain user.
+     * Only updates non-null values from the domain object.
+     *
+     * @param user      the domain user with updated values
+     * @param jpaEntity the JPA entity to update
      */
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    void updateEntityFromDomain(User user, @MappingTarget UserJpaEntity jpaEntity);
+    public void updateEntityFromDomain(User user, UserJpaEntity jpaEntity) {
+        if (user == null || jpaEntity == null) {
+            return;
+        }
 
-
-
-    default UUID map(UserId id) {
-        return id == null ? null : id.uuid();
+        if (user.getUsername() != null) {
+            jpaEntity.setUsername(user.getUsername());
+        }
+        if (user.getEmail() != null) {
+            jpaEntity.setEmail(user.getEmail());
+        }
+        if (user.getGivenName() != null) {
+            jpaEntity.setGivenName(user.getGivenName());
+        }
+        if (user.getFamilyName() != null) {
+            jpaEntity.setFamilyName(user.getFamilyName());
+        }
+        if (user.getRole() != null) {
+            jpaEntity.setRole(user.getRole());
+        }
+        if (user.getKeycloakId() != null) {
+            jpaEntity.setKeycloakId(user.getKeycloakId());
+        }
     }
-
-    default UserId map(UUID uuid) {
-        return uuid == null ? null : new UserId(uuid);
-    }
-
 }
