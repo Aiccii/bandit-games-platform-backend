@@ -23,7 +23,7 @@ public interface LoadUserPort {
      * @param id we read the user by their id
      * @return a user if found
      */
-    Optional<UserJpaEntity> loadUserById(UserId id);
+    Optional<User> loadUserById(UserId id);
 
 
 

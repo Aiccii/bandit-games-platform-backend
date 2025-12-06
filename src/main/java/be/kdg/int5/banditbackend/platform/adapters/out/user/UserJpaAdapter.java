@@ -1,5 +1,6 @@
 package be.kdg.int5.banditbackend.platform.adapters.out.user;
 
+import be.kdg.int5.banditbackend.platform.domain.game.GameId;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import be.kdg.int5.banditbackend.platform.port.out.user.CreateUserPort;
@@ -57,8 +58,9 @@ public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserP
      * @return a user if found
      */
     @Override
-    public Optional<UserJpaEntity> loadUserById(UserId id) {
-        return repository.findById(id.uuid());
+    public Optional<User> loadUserById(UserId id) {
+        return repository.findById(id.uuid())
+                .map(mapper::toDomainEntity);
     }
 
 
@@ -90,20 +92,17 @@ public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserP
      * this method is called when we update a user details
      *
      * @param user needs the user object that has all user details
-     * @return
+     * @return a user object with the correct data
      */
     @Override
     public User updateUser(User user) {
-
-        UserJpaEntity jpaEntity = loadUserById(user.getId())
+        UserJpaEntity jpaEntity = repository.findById(user.getId().uuid())
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + user.getId()));
 
         mapper.updateEntityFromDomain(user, jpaEntity);
-
         repository.save(jpaEntity);
 
         return mapper.toDomainEntity(jpaEntity);
-
     }
 
 
@@ -114,9 +113,26 @@ public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserP
      */
     @Override
     public void deleteUser(UserId userId) {
-        UserJpaEntity jpaEntity = loadUserById(userId)
+        UserJpaEntity jpaEntity = repository.findById(userId.uuid())
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         repository.delete(jpaEntity);
+    }
+
+
+
+    /**
+     * this method is called when we update a user details
+     * @param userId user id that added the game to his favourite list
+     * @param gameId the game id of the game that was favourite
+     * @return a user object with the correct favourite list
+     */
+    @Override
+    public User addGameToUserFavourites(UserId userId, GameId gameId) {
+        UserJpaEntity jpaEntity = repository.findById(userId.uuid())
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
+        jpaEntity.markGameAsFavourite(gameId.uuid());
+        repository.save(jpaEntity);
+        return mapper.toDomainEntity(jpaEntity);
     }
 
 }

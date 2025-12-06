@@ -1,7 +1,6 @@
 package be.kdg.int5.banditbackend.platform.adapters.in.controllers.user;
 
 import be.kdg.int5.banditbackend.platform.adapters.in.response.user.UserResponseDto;
-import be.kdg.int5.banditbackend.platform.adapters.in.response.user.UserResponseMapper;
 import be.kdg.int5.banditbackend.platform.adapters.out.user.UserNotFoundException;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
@@ -23,13 +22,12 @@ public class UserQueryController {
 
     private final LoadUserByIdUseCase loadUserByIdUseCase;
     private final LoadAllUsersUseCase loadAllUsersUseCase;
-    private final UserResponseMapper userResponseMapper;
 
 
-    public UserQueryController(LoadUserByIdUseCase loadUserByIdUseCase, LoadAllUsersUseCase loadAllUsersUseCase, UserResponseMapper userResponseMapper) {
+    public UserQueryController(LoadUserByIdUseCase loadUserByIdUseCase, LoadAllUsersUseCase loadAllUsersUseCase) {
         this.loadUserByIdUseCase = loadUserByIdUseCase;
         this.loadAllUsersUseCase = loadAllUsersUseCase;
-        this.userResponseMapper = userResponseMapper;
+
     }
 
 
@@ -46,7 +44,8 @@ public class UserQueryController {
         User user = loadUserByIdUseCase.loadUserById(new LoadUserByIdCommand(userId))
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId.uuid()));
 
-        UserResponseDto response = userResponseMapper.toResponseDto(user);
+
+        UserResponseDto response = UserResponseDto.fromDomain(user);
         return ResponseEntity.ok(response);
 
     }
@@ -61,7 +60,7 @@ public class UserQueryController {
         log.info("Loading all users");
         List<User> users = loadAllUsersUseCase.loadAllUsers();
 
-        List<UserResponseDto> response = userResponseMapper.toResponseList(users);
+        List<UserResponseDto> response = UserResponseDto.fromDomain(users);
 
         return ResponseEntity.ok(response);
     }

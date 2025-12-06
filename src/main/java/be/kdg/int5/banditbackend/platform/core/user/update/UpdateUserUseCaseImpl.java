@@ -27,7 +27,7 @@ public class UpdateUserUseCaseImpl implements UpdateUserUseCase {
      */
     @Override
     public User updateUser(UpdateUserCommand command) {
-        log.info("Updating user {}", command);
+        log.info("Updating user in core layer {}", command);
         return updateUserPort.updateUser(command.user());
     }
 }
