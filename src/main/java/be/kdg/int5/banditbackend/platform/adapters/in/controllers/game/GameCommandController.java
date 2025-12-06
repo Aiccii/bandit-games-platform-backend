@@ -2,14 +2,13 @@ package be.kdg.int5.banditbackend.platform.adapters.in.controllers.game;
 
 import be.kdg.int5.banditbackend.platform.adapters.in.request.game.CreateGameRequest;
 import be.kdg.int5.banditbackend.platform.adapters.in.response.game.GameResponseDto;
-import be.kdg.int5.banditbackend.platform.adapters.in.response.user.UserResponseDto;
 import be.kdg.int5.banditbackend.platform.domain.game.Game;
 import be.kdg.int5.banditbackend.platform.domain.game.GameId;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
 import be.kdg.int5.banditbackend.platform.port.in.game.create.CreateGameCommand;
 import be.kdg.int5.banditbackend.platform.port.in.game.create.CreateGameUseCase;
-import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByIdCommand;
-import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByIdUseCase;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByIdCommand;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByIdUseCase;
 import be.kdg.int5.banditbackend.platform.port.in.user.update.AddGameToFavouritesCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.update.AddGameToFavouritesUseCase;
 import lombok.extern.slf4j.Slf4j;

@@ -76,5 +76,16 @@ public record UserResponseDto(
     }
 
 
+    public static List<User> fromJpaEntity(List<UserJpaEntity> users) {
+        if (users == null) {
+            return List.of();
+        }
+
+        return users.stream()
+                .map(UserResponseDto::fromEntity)
+                .toList().stream().map(UserResponseDto::toDomainEntity).toList();
+    }
+
+
 
 }
