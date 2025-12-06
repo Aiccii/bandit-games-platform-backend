@@ -1,9 +1,8 @@
-package be.kdg.int5.banditbackend.platform.core.user.read;
+package be.kdg.int5.banditbackend.platform.core.user.read.single;
 
-import be.kdg.int5.banditbackend.platform.adapters.in.response.user.UserResponseDto;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
-import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByKeyCloakIdCommand;
-import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByKeycloakIdUseCase;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKeyCloakIdCommand;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKeycloakIdUseCase;
 import be.kdg.int5.banditbackend.platform.port.out.user.LoadUserPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -16,11 +15,9 @@ public class LoadUserByKeyCloakIdUseCaseImpl implements LoadUserByKeycloakIdUseC
 
     private final LoadUserPort loadUserPort;
 
-
     public LoadUserByKeyCloakIdUseCaseImpl(LoadUserPort loadUserPort) {
         this.loadUserPort = loadUserPort;
     }
-
 
     /**
      * method to load a user from the command after asserting that the keycloak id is not false
@@ -31,8 +28,7 @@ public class LoadUserByKeyCloakIdUseCaseImpl implements LoadUserByKeycloakIdUseC
     @Override
     public Optional<User> loadUserByKeyCloakId(LoadUserByKeyCloakIdCommand command) {
         log.info("Loading user by Keycloak id {}", command);
-        return loadUserPort.loadUserByKeyCloakId(command.id())
-                .map(userJpaEntity -> UserResponseDto.fromEntity(userJpaEntity).toDomainEntity());
+        return loadUserPort.loadUserByKeyCloakId(command.id());
     }
 
     // possible 10 bounded contexts

@@ -17,7 +17,6 @@ import java.util.Optional;
 @Transactional
 public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserPort, DeleteUserPort {
 
-
     private final UserJpaRepository repository;
     private final UserMapper mapper;
 
@@ -48,7 +47,46 @@ public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserP
      */
     @Override
     public User loadUserByEmail(String email) {
-        return repository.findUserJpaEntityByEmail(email);
+        UserJpaEntity entity = repository.findUserJpaEntityByEmail(email);
+        return mapper.toDomainEntity(entity);
+    }
+
+    /**
+     * this method loads one user
+     *
+     * @param username we read the user by their username since it's unique
+     * @return a user if found
+     */
+    @Override
+    public User loadUserByUsername(String username) {
+        UserJpaEntity entity = repository.findByUsernameIgnoreCase(username);
+        return mapper.toDomainEntity(entity);
+    }
+
+    /**
+     * this method loads all users matching the given username
+     *
+     * @param username the username to search for
+     * @return list of matching users
+     */
+    @Override
+    public List<User> loadAllMatchingUsersUserName(String username) {
+        return repository.findAllByUsernameContainingIgnoreCase(username).stream()
+                .map(mapper::toDomainEntity)
+                .toList();
+    }
+
+    /**
+     * Searches for users where username or email contains the search term
+     *
+     * @param searchTerm the term to search for in username or email
+     * @return list of matching users
+     */
+    @Override
+    public List<User> searchUsersByEmailOrUsername(String searchTerm) {
+        return repository.
+                findAllByEitherUsernameOrEmail(searchTerm)
+                .stream().map(mapper::toDomainEntity).toList();
     }
 
     /**
@@ -71,8 +109,9 @@ public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserP
      * @return a user if found
      */
     @Override
-    public Optional<UserJpaEntity> loadUserByKeyCloakId(String id) {
-        return repository.findByKeycloakId(id);
+    public Optional<User> loadUserByKeyCloakId(String id) {
+        return repository.findByKeycloakId(id)
+                .map(mapper::toDomainEntity);
     }
 
 
@@ -85,6 +124,18 @@ public class UserJpaAdapter implements CreateUserPort, LoadUserPort, UpdateUserP
     public List<User> loadAllUsers() {
         return repository.findAll().stream()
                 .map(mapper::toDomainEntity).toList();
+    }
+
+    /**
+     * loads all users by their email
+     *
+     * @param email
+     * @return
+     */
+    @Override
+    public List<User> loadAllUsersByEmail(String email) {
+        return repository.findAllByEmailContainingIgnoreCase(email)
+                .stream().map(mapper::toDomainEntity).toList();
     }
 
 

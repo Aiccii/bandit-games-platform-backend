@@ -1,4 +1,4 @@
-package be.kdg.int5.banditbackend.platform.port.in.user.read;
+package be.kdg.int5.banditbackend.platform.port.in.user.read.single;
 
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import org.springframework.util.Assert;

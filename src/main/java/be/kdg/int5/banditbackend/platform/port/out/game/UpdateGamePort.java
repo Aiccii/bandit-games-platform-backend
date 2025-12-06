@@ -1,6 +1,9 @@
 package be.kdg.int5.banditbackend.platform.port.out.game;
 
 import be.kdg.int5.banditbackend.platform.domain.game.Game;
+import be.kdg.int5.banditbackend.platform.domain.user.User;
+
+import java.util.List;
 
 public interface UpdateGamePort {
 
@@ -11,3 +14,5 @@ public interface UpdateGamePort {
      */
     Game updateGame(Game game);
 }
+
+
