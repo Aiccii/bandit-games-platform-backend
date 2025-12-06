@@ -96,7 +96,7 @@ public class UserCommandController {
     }
 
 
-    @PutMapping("/users/{id}")
+    @PutMapping("/users")
     public ResponseEntity<UserResponseDto> update(UpdateUserCommand command) {
         log.info("Update user command");
 

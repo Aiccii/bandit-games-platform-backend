@@ -1,10 +1,7 @@
 package be.kdg.int5.banditbackend.platform.core.user.read;
 
-import be.kdg.int5.banditbackend.platform.adapters.in.response.user.UserResponseMapper;
-import be.kdg.int5.banditbackend.platform.adapters.out.user.UserJpaEntity;
+import be.kdg.int5.banditbackend.platform.adapters.in.response.user.UserResponseDto;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
-import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByIdCommand;
-import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByIdUseCase;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByKeyCloakIdCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadUserByKeycloakIdUseCase;
 import be.kdg.int5.banditbackend.platform.port.out.user.LoadUserPort;
@@ -18,12 +15,10 @@ import java.util.Optional;
 public class LoadUserByKeyCloakIdUseCaseImpl implements LoadUserByKeycloakIdUseCase {
 
     private final LoadUserPort loadUserPort;
-    private final UserResponseMapper userResponseMapper;
 
 
-    public LoadUserByKeyCloakIdUseCaseImpl(LoadUserPort loadUserPort, UserResponseMapper userResponseMapper) {
+    public LoadUserByKeyCloakIdUseCaseImpl(LoadUserPort loadUserPort) {
         this.loadUserPort = loadUserPort;
-        this.userResponseMapper = userResponseMapper;
     }
 
 
@@ -37,7 +32,7 @@ public class LoadUserByKeyCloakIdUseCaseImpl implements LoadUserByKeycloakIdUseC
     public Optional<User> loadUserByKeyCloakId(LoadUserByKeyCloakIdCommand command) {
         log.info("Loading user by Keycloak id {}", command);
         return loadUserPort.loadUserByKeyCloakId(command.id())
-                .map(userResponseMapper::toDomainEntity);
+                .map(userJpaEntity -> UserResponseDto.fromEntity(userJpaEntity).toDomainEntity());
     }
 
     // possible 10 bounded contexts
