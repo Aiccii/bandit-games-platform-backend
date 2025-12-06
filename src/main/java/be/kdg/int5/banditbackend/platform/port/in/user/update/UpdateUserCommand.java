@@ -9,8 +9,8 @@ import org.springframework.util.Assert;
  */
 public record UpdateUserCommand(User user) {
 
-    public UpdateUserCommand {
-        Assert.notNull(user, "user must not be null");
-    }
+//    public UpdateUserCommand {
+//        Assert.notNull(user, "user must not be null");
+//    }
 
 }

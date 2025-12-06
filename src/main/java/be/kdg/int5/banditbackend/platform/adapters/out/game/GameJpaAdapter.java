@@ -49,8 +49,10 @@ public class GameJpaAdapter implements CreateGamePort, LoadGamePort, UpdateGameP
      * @return a game that was played
      */
     @Override
-    public Optional<GameJpaEntity> loadGame(GameId gameId) {
-        return repository.findById(gameId.uuid());
+    public Optional<Game> loadGame(GameId gameId) {
+        return repository.findById(gameId.uuid())
+                .map(GameResponseDto::fromEntity)
+                .map(GameResponseDto::toDomainEntity);
     }
 
 

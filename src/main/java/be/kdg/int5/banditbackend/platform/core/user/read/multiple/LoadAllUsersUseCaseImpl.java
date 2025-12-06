@@ -1,7 +1,7 @@
-package be.kdg.int5.banditbackend.platform.core.user.read;
+package be.kdg.int5.banditbackend.platform.core.user.read.multiple;
 
 import be.kdg.int5.banditbackend.platform.domain.user.User;
-import be.kdg.int5.banditbackend.platform.port.in.user.read.LoadAllUsersUseCase;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.multiple.LoadAllUsersUseCase;
 import be.kdg.int5.banditbackend.platform.port.out.user.LoadUserPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

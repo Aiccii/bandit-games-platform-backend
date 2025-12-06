@@ -1,6 +1,8 @@
 package be.kdg.int5.banditbackend.platform.port.out.user;
 
+import be.kdg.int5.banditbackend.platform.domain.game.GameId;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
+import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 
 public interface UpdateUserPort {
 
@@ -11,4 +13,6 @@ public interface UpdateUserPort {
      * @return
      */
     User updateUser(User user);
+
+    User addGameToUserFavourites(UserId userId, GameId gameId);
 }

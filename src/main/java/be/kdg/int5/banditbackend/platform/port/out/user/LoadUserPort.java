@@ -1,6 +1,5 @@
 package be.kdg.int5.banditbackend.platform.port.out.user;
 
-import be.kdg.int5.banditbackend.platform.adapters.out.user.UserJpaEntity;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 
@@ -16,6 +15,31 @@ public interface LoadUserPort {
      */
     User loadUserByEmail(String email);
 
+    /**
+     * this method loads one user
+     * @param username we read the user by their username since it's unique
+     * @return a user if found
+     */
+    User loadUserByUsername(String username);
+
+
+    /**
+     * this method loads all users matching the given username
+     *
+     * @param username the username to search for
+     * @return list of matching users
+     */
+    List<User> loadAllMatchingUsersUserName(String username);
+
+
+    /**
+     * Searches for users where username or email contains the search term
+     *
+     * @param searchTerm the term to search for in username or email
+     * @return list of matching users
+     */
+    List<User> searchUsersByEmailOrUsername(String searchTerm);
+
 
     /**
      * this method loads one user
@@ -23,7 +47,7 @@ public interface LoadUserPort {
      * @param id we read the user by their id
      * @return a user if found
      */
-    Optional<UserJpaEntity> loadUserById(UserId id);
+    Optional<User> loadUserById(UserId id);
 
 
 
@@ -33,7 +57,7 @@ public interface LoadUserPort {
      * @param id we read the user by their keycloak id
      * @return a user if found
      */
-    Optional<UserJpaEntity> loadUserByKeyCloakId(String id);
+    Optional<User> loadUserByKeyCloakId(String id);
 
 
 
@@ -43,4 +67,11 @@ public interface LoadUserPort {
      * @return all the users unfiltered
      */
     List<User> loadAllUsers();
+
+    /**
+     * loads all users by their email
+     * @param email
+     * @return
+     */
+    List<User> loadAllUsersByEmail(String email);
 }

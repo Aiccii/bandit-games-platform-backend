@@ -2,42 +2,57 @@ package be.kdg.int5.banditbackend.platform.adapters.out.game;
 
 import be.kdg.int5.banditbackend.platform.domain.game.Game;
 import be.kdg.int5.banditbackend.platform.domain.game.GameId;
-import org.mapstruct.Mapper;
+import org.springframework.stereotype.Component;
 
-import java.util.UUID;
+import java.util.ArrayList;
 
 /**
- * this mapper class is used to map between the jpa entity and the domain entity
+ * Custom mapper class to map between the JPA entity and the domain entity.
  */
-@Mapper(componentModel = "spring")
-public interface GameMapper {
+@Component
+public class GameMapper {
 
     /**
-     * maps the normal domain entity to the jpa entity
-     * @param game the normal object
-     * @return a jpa entity
+     * Maps the domain entity to the JPA entity.
+     *
+     * @param game the domain object
+     * @return a JPA entity
      */
-    GameJpaEntity toJpaEntity(Game game);
+    public GameJpaEntity toJpaEntity(Game game) {
+        if (game == null) {
+            return null;
+        }
 
-//    /**
-//     * maps the jpa entity into the domain entity
-//     * @param entity the jpa entity
-//     * @return a domain entity
-//     */
-//    Game toDomainEntity(GameJpaEntity entity);
-
-
-
-    default UUID map(GameId id) {
-        return id == null ? null : id.uuid();
+        return new GameJpaEntity(
+                game.getId() != null ? game.getId().uuid() : null,
+                game.getTitle(),
+                game.getDescription(),
+                game.getNumberOfPlayers(),
+                game.getGameType(),
+                game.isHasAi(),
+                game.getAiLevels() != null ? new ArrayList<>(game.getAiLevels()) : new ArrayList<>()
+        );
     }
 
-    default GameId map(UUID uuid) {
-        return uuid == null ? null : new GameId(uuid);
+    /**
+     * Maps the JPA entity to the domain entity.
+     *
+     * @param entity the JPA entity
+     * @return a domain entity
+     */
+    public Game toDomainEntity(GameJpaEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+
+        return new Game(
+                entity.getId() != null ? new GameId(entity.getId()) : null,
+                entity.getTitle(),
+                entity.getDescription(),
+                entity.getNumberOfPlayers(),
+                entity.getGameType(),
+                entity.isHasAi(),
+                entity.getAiLevels()
+        );
     }
-
-
-
-
-
 }
