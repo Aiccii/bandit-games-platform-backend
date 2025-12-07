@@ -13,7 +13,12 @@ import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKey
 import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKeycloakIdUseCase;
 import be.kdg.int5.banditbackend.platform.port.in.user.update.UpdateUserCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.update.UpdateUserUseCase;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -25,6 +30,7 @@ import java.util.Optional;
 
 @RestController
 @Slf4j
+@Tag(name = "User Command", description = "Endpoints for creating, updating, and deleting users")
 public class UserCommandController {
 
     private final CreateUserUseCase createUserUseCase;
@@ -43,6 +49,11 @@ public class UserCommandController {
     }
 
 
+    @Operation(
+            summary = "Home endpoint with auto-registration",
+            description = "Welcome endpoint that automatically registers the authenticated user if they don't exist in the system. Extracts user information from the JWT token."
+    )
+    @ApiResponse(responseCode = "200", description = "Welcome message returned successfully")
     @GetMapping("/")
     public String home(@AuthenticationPrincipal Jwt jwt) {
         if (jwt != null) {
@@ -52,7 +63,7 @@ public class UserCommandController {
             String firstName = jwt.getClaimAsString("given_name");
             String lastName = jwt.getClaimAsString("family_name");
 
-            // Null-safe role extraction
+            // null safe role extraction
             List<String> roles = Optional.ofNullable((Map<String, Object>) jwt.getClaim("realm_access"))
                     .map(m -> (List<String>) m.get("roles"))
                     .orElse(List.of());
@@ -62,7 +73,7 @@ public class UserCommandController {
 
             loadUserByKeycloakIdUseCase.loadUserByKeyCloakId(new LoadUserByKeyCloakIdCommand(keycloakId))
                     .orElseGet(() -> {
-                        CreateUserCommand user = new CreateUserCommand(new User(
+                        CreateUserCommand command = new CreateUserCommand(new User(
                                 UserId.create(),
                                 username,
                                 email,
@@ -71,11 +82,10 @@ public class UserCommandController {
                                 role,
                                 keycloakId
                         ));
-                        System.out.println("created before");
-                        return createUserUseCase.createUser(user);
-
+                        log.info("Creating new user for keycloakId: {}", keycloakId);
+                        return createUserUseCase.createUser(command);
                     });
-            System.out.println("created after");
+            log.debug("User registration check completed for keycloakId: {}", keycloakId);
 
         }
 
@@ -84,21 +94,36 @@ public class UserCommandController {
 
 
 
+    @Operation(
+            summary = "Create a new user",
+            description = "Creates a new user in the system with the provided user information"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "User created successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid user data provided")
+    })
     @PostMapping("/users")
-    public ResponseEntity<UserResponseDto> create(CreateUserCommand command) {
-        log.info("Create user command");
+    public ResponseEntity<UserResponseDto> create(@RequestBody CreateUserCommand command) {
+        log.info("Creating new user with username: {}", command.user().getUsername());
 
         User user = createUserUseCase.createUser(command);
 
         UserResponseDto userResponseDto = UserResponseDto.fromDomain(user);
-        return ResponseEntity.ok(userResponseDto);
-
+        return ResponseEntity.status(HttpStatus.CREATED).body(userResponseDto);
     }
 
 
+    @Operation(
+            summary = "Update an existing user",
+            description = "Updates an existing user's information. Only non-null fields will be updated."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "User updated successfully"),
+            @ApiResponse(responseCode = "404", description = "User not found")
+    })
     @PutMapping("/users")
-    public ResponseEntity<UserResponseDto> update(UpdateUserCommand command) {
-        log.info("Update user command");
+    public ResponseEntity<UserResponseDto> update(@RequestBody UpdateUserCommand command) {
+        log.info("Updating user with id: {}", command.user().getId());
 
         User user = updateUserUseCase.updateUser(command);
 
@@ -108,14 +133,21 @@ public class UserCommandController {
 
 
 
+    @Operation(
+            summary = "Delete a user",
+            description = "Permanently deletes a user from the system"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "User deleted successfully"),
+            @ApiResponse(responseCode = "404", description = "User not found")
+    })
     @DeleteMapping("/users")
-    public ResponseEntity<Void> delete(DeleteUserCommand command) {
-        log.info("Delete user command");
+    public ResponseEntity<Void> delete(@RequestBody DeleteUserCommand command) {
+        log.info("Deleting user with id: {}", command.user().getId());
 
         deleteUserUseCase.deleteUser(command);
 
-        return  ResponseEntity.ok().build();
-
+        return ResponseEntity.noContent().build();
     }
 
 
