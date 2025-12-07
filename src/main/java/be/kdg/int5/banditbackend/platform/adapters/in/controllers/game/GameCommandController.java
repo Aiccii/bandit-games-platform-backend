@@ -11,6 +11,10 @@ import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByIdC
 import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByIdUseCase;
 import be.kdg.int5.banditbackend.platform.port.in.user.update.AddGameToFavouritesCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.update.AddGameToFavouritesUseCase;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +31,7 @@ import java.util.UUID;
 
 @RestController
 @Slf4j
+@Tag(name = "Game Command", description = "Endpoints for creating games and managing favourites")
 public class GameCommandController {
 
     private final CreateGameUseCase createGameUseCase;
@@ -39,21 +44,25 @@ public class GameCommandController {
         this.loadUserByIdUseCase = loadUserByIdUseCase;
     }
 
-    /**
-     * this method creates a new game provided you give the correct data
-     * @param createGameRequest give the correct game data based on the dto
-     * @return
-     */
+    @Operation(
+            summary = "Create a new game",
+            description = "Creates a new game entry in the platform. Requires authentication. The game owner is determined from the JWT token."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Game created successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid game data provided"),
+            @ApiResponse(responseCode = "401", description = "User not authenticated")
+    })
     @PostMapping("/create-game")
     public ResponseEntity<GameResponseDto> createGame(
             @RequestBody CreateGameRequest createGameRequest,
             @AuthenticationPrincipal Jwt jwt) {
-        log.info("Received request to create game");
 
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
-        //
-        String ownerIdFromToken = jwt.getClaimAsString("sub");
-        UUID ownerId = UUID.fromString(ownerIdFromToken);
+        log.info("Creating new game with title: {}", createGameRequest.title());
 
         CreateGameCommand command = new CreateGameCommand(
                 new Game(
@@ -71,20 +80,34 @@ public class GameCommandController {
 
         GameResponseDto gameResponseDto = GameResponseDto.fromDomain(game);
 
-        return  ResponseEntity.ok(gameResponseDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(gameResponseDto);
     }
 
 
 
+    @Operation(
+            summary = "Add game to favourites",
+            description = "Adds a game to the authenticated user's list of favourite games. Users can only add favourites for themselves."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Game added to favourites successfully"),
+            @ApiResponse(responseCode = "401", description = "User not authenticated"),
+            @ApiResponse(responseCode = "403", description = "User not authorized to modify this user's favourites"),
+            @ApiResponse(responseCode = "404", description = "User not found")
+    })
     @PutMapping("/users/favourite-games/add")
     public ResponseEntity<Void> favouriteGame(
             @RequestBody AddGameToFavouritesCommand command,
             @AuthenticationPrincipal Jwt jwt) {
+
+        if (jwt == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
         log.info("User {} favouriting game {}", command.userId(), command.gameId());
 
-
         String userIdFromToken = jwt.getClaimAsString("sub");
-        UUID userId = UUID.fromString(userIdFromToken);
+        UUID tokenUserId = UUID.fromString(userIdFromToken);
 
         LoadUserByIdCommand userCommand = new LoadUserByIdCommand(command.userId());
         Optional<User> user = loadUserByIdUseCase.loadUserById(userCommand);
@@ -95,14 +118,13 @@ public class GameCommandController {
 
         UUID userKeyCloakId = UUID.fromString(user.get().getKeycloakId());
 
-        if (!userId.equals(userKeyCloakId)) {
+        if (!tokenUserId.equals(userKeyCloakId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
         addGameToFavouritesUseCase.addGameToUserFavourites(command);
 
         return ResponseEntity.noContent().build();
-
     }
 
 
