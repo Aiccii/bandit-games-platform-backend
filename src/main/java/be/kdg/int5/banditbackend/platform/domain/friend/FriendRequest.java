@@ -13,9 +13,9 @@ public class FriendRequest {
 
     private FriendRequestId id;
 
-    private UserId requestFromId;
+    private UserId senderId;
 
-    private UserId requestToId;
+    private UserId receiverId;
 
     private FriendRequestStatus status;
 
@@ -23,22 +23,25 @@ public class FriendRequest {
 
     private LocalDateTime respondedAt;
 
+    private RequestType requestType;
 
-    public FriendRequest(FriendRequestId id, UserId requestFromId, UserId requestToId, FriendRequestStatus status, LocalDateTime requestedAt, LocalDateTime respondedAt) {
+
+    public FriendRequest(FriendRequestId id, UserId senderId, UserId receiverId, FriendRequestStatus status, LocalDateTime requestedAt, LocalDateTime respondedAt, RequestType requestType) {
         this.id = id;
-        this.requestFromId = requestFromId;
-        this.requestToId = requestToId;
+        this.senderId = senderId;
+        this.receiverId = receiverId;
         this.status = status;
         this.requestedAt = requestedAt;
         this.respondedAt = respondedAt;
+        this.requestType = requestType;
     }
 
-
-    public FriendRequest(UserId requestFromId, UserId requestToId, FriendRequestStatus status, LocalDateTime requestedAt, LocalDateTime respondedAt) {
-        this.requestFromId = requestFromId;
-        this.requestToId = requestToId;
+    public FriendRequest(UserId senderId, UserId receiverId, FriendRequestStatus status, LocalDateTime requestedAt, LocalDateTime respondedAt, RequestType requestType) {
+        this.senderId = senderId;
+        this.receiverId = receiverId;
         this.status = status;
         this.requestedAt = requestedAt;
         this.respondedAt = respondedAt;
+        this.requestType = requestType;
     }
 }
