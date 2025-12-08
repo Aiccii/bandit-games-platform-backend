@@ -5,7 +5,9 @@ import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequestId;
 import be.kdg.int5.banditbackend.platform.domain.friend.RequestType;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import be.kdg.int5.banditbackend.platform.port.out.friend.CreateFriendRequestPort;
+import be.kdg.int5.banditbackend.platform.port.out.friend.DeleteFriendRequestPort;
 import be.kdg.int5.banditbackend.platform.port.out.friend.LoadFriendRequestPort;
+import be.kdg.int5.banditbackend.platform.port.out.friend.UpdateFriendRequestPort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,7 +16,7 @@ import java.util.Optional;
 
 @Repository
 @Transactional
-public class FriendRequestJpaAdapter implements CreateFriendRequestPort, LoadFriendRequestPort {
+public class FriendRequestJpaAdapter implements CreateFriendRequestPort, LoadFriendRequestPort, UpdateFriendRequestPort, DeleteFriendRequestPort {
 
     private final FriendRequestJpaRepository friendRequestJpaRepository;
     private final FriendRequestMapper friendRequestMapper;
@@ -39,7 +41,7 @@ public class FriendRequestJpaAdapter implements CreateFriendRequestPort, LoadFri
     }
 
     /**
-     * Finds a friend request by its unique identifier.
+     * Finds a friend request by its id
      *
      * @param id the friend request ID
      * @return the FriendRequest entity, or null if not found
@@ -51,7 +53,7 @@ public class FriendRequestJpaAdapter implements CreateFriendRequestPort, LoadFri
     }
 
     /**
-     * Finds all friend requests sent by a user.
+     * Finds all friend requests sent by a user
      *
      * @param userId the user's ID
      * @return list of FriendRequest entities with RequestType.SENT
@@ -64,7 +66,7 @@ public class FriendRequestJpaAdapter implements CreateFriendRequestPort, LoadFri
 
 
     /**
-     * Finds all friend requests received by a user.
+     * Finds all friend requests received by a user
      *
      * @param userId the user's ID
      * @return list of FriendRequest entities with RequestType.RECEIVED
@@ -75,4 +77,29 @@ public class FriendRequestJpaAdapter implements CreateFriendRequestPort, LoadFri
                 .stream().map(friendRequestMapper::toDomainEntity).toList();
     }
 
+
+
+    /**
+     * Deletes a friend request by its ID
+     * it's called after a request has been processed ( accepted / rejected )
+     * or when a user cancels their sent request
+     *
+     * @param friendRequestId the ID of the friend request to delete
+     */
+    @Override
+    public void delete(FriendRequestId friendRequestId) {
+
+    }
+
+    /**
+     * Updates an existing friend request
+     * used to change the status from PENDING to ACCEPTED or REJECTED
+     *
+     * @param friendRequest the friend request with updated values
+     * @return the updated FriendRequest entity
+     */
+    @Override
+    public FriendRequest update(FriendRequest friendRequest) {
+        return null;
+    }
 }

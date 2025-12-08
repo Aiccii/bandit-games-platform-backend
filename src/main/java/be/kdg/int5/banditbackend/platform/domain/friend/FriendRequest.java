@@ -17,7 +17,7 @@ public class FriendRequest {
 
     private UserId receiverId;
 
-    private FriendRequestStatus status;
+    private FriendRequestStatus status = FriendRequestStatus.PENDING;
 
     private LocalDateTime requestedAt;
 
@@ -44,4 +44,14 @@ public class FriendRequest {
         this.respondedAt = respondedAt;
         this.requestType = requestType;
     }
+
+
+    public void acceptFriendRequest() {
+        this.status = FriendRequestStatus.ACCEPTED;
+    }
+
+    public void rejectFriendRequest() {
+        this.status = FriendRequestStatus.REJECTED;
+    }
+
 }
