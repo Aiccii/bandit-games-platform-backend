@@ -13,8 +13,8 @@ import java.util.Optional;
 public interface LoadFriendshipPort {
 
     /**
-     * Checks if a friendship exists between two users.
-     * The order of parameters does not matter - checks both directions.
+     * Checks if a friendship exists between two users
+     * The order of parameters does not matter, checks both directions
      *
      * @param userId1 the first user's ID
      * @param userId2 the second user's ID
@@ -23,7 +23,7 @@ public interface LoadFriendshipPort {
     boolean existsFriendship(UserId userId1, UserId userId2);
 
     /**
-     * Loads all friends for a given user.
+     * Loads all friends for a given user
      *
      * @param userId the user's ID
      * @return list of Friendship entities, empty list if no friends found
@@ -31,11 +31,11 @@ public interface LoadFriendshipPort {
     List<Friendship> loadFriendsByUserId(UserId userId);
 
     /**
-     * Loads a specific friendship between two users.
+     * Loads a specific friendship between two users
      *
      * @param userId1 the first user's ID
      * @param userId2 the second user's ID
-     * @return Optional containing the Friendship entity if exists, empty otherwise
+     * @return Optional containing the Friendship entity if exists, if else empty
      */
     Optional<Friendship> loadFriendship(UserId userId1, UserId userId2);
 

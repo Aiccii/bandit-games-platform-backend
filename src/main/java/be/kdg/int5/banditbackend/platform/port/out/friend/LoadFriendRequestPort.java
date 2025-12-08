@@ -14,7 +14,7 @@ import java.util.List;
 public interface LoadFriendRequestPort {
 
     /**
-     * Finds a friend request by its unique identifier.
+     * Finds a friend request by its id
      *
      * @param id the friend request ID
      * @return the FriendRequest entity, or null if not found
@@ -22,7 +22,7 @@ public interface LoadFriendRequestPort {
     FriendRequest findById(FriendRequestId id);
 
     /**
-     * Finds all friend requests for a user (sent).
+     * Finds all friend requests for a user (sent)
      *
      * @param userId the user's ID
      * @return the FriendRequest entity, or null if not found
@@ -31,7 +31,7 @@ public interface LoadFriendRequestPort {
 
 
     /**
-     * Finds all friend requests for a user (received).
+     * Finds all friend requests for a user (received)
      *
      * @param userId the user's ID
      * @return the FriendRequest entity, or null if not found
