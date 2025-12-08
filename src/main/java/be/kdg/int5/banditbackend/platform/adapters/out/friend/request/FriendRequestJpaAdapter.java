@@ -2,6 +2,7 @@ package be.kdg.int5.banditbackend.platform.adapters.out.friend.request;
 
 import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequest;
 import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequestId;
+import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequestStatus;
 import be.kdg.int5.banditbackend.platform.domain.friend.RequestType;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import be.kdg.int5.banditbackend.platform.port.out.friend.CreateFriendRequestPort;
@@ -50,6 +51,58 @@ public class FriendRequestJpaAdapter implements CreateFriendRequestPort, LoadFri
     public FriendRequest findById(FriendRequestId id) {
         Optional<FriendRequestJpaEntity> friendRequestJpa = friendRequestJpaRepository.findById(id.id());
         return friendRequestJpa.map(friendRequestMapper::toDomainEntity).orElse(null);
+    }
+
+    /**
+     * loads all pending friend requests for both sent and received
+     *
+     * @param userId the user id
+     * @return a list of friend requests
+     */
+    @Override
+    public List<FriendRequest> loadPendingFriendRequests(UserId userId) {
+        List<FriendRequestJpaEntity> friendRequestsListJpa =
+                friendRequestJpaRepository.
+                        findAllByUserIdAndRequestStatus(userId.uuid(),
+                                FriendRequestStatus.PENDING);
+
+        return friendRequestsListJpa.stream().map(
+                friendRequestMapper::toDomainEntity).toList();
+    }
+
+    /**
+     * loads all pending friend requests for sent
+     *
+     * @param userId the user id
+     * @return a list of friend requests
+     */
+    @Override
+    public List<FriendRequest> loadPendingSentFriendRequests(UserId userId) {
+        List<FriendRequestJpaEntity> friendRequestsListJpa =
+                friendRequestJpaRepository.
+                        findAllBySenderIdAndStatus(userId.uuid(),
+                                FriendRequestStatus.PENDING);
+
+        return friendRequestsListJpa.stream().map(
+                friendRequestMapper::toDomainEntity).toList();
+    }
+
+    /**
+     * loads all pending friend requests for received
+     *
+     * @param userId the user id
+     * @return a list of friend requests
+     */
+    @Override
+    public List<FriendRequest> loadPendingReceivedFriendRequests(UserId userId) {
+        List<FriendRequestJpaEntity> friendRequestsListJpa =
+                friendRequestJpaRepository.
+                        findAllByReceiverIdAndStatus(userId.uuid(),
+                                FriendRequestStatus.PENDING);
+
+
+        return friendRequestsListJpa.stream().map(
+                friendRequestMapper::toDomainEntity).toList();
     }
 
     /**

@@ -7,6 +7,10 @@ import be.kdg.int5.banditbackend.platform.adapters.out.user.UserNotFoundExceptio
 import be.kdg.int5.banditbackend.platform.domain.friend.Friendship;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
+import be.kdg.int5.banditbackend.platform.port.in.friend.read.LoadFriendshipsForUserCommand;
+import be.kdg.int5.banditbackend.platform.port.in.friend.read.LoadFriendshipsForUserUseCase;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKeyCloakIdCommand;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKeycloakIdUseCase;
 import be.kdg.int5.banditbackend.platform.port.out.friend.LoadFriendshipPort;
 import be.kdg.int5.banditbackend.platform.port.out.user.LoadUserPort;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,30 +30,30 @@ import java.util.List;
 @Tag(name = "Friendship Command", description = "Endpoints for Querying the Friendships")
 public class FriendshipQueryController {
 
-    private final LoadFriendshipPort loadFriendshipPort;
-    private final LoadUserPort loadUserPort;
+    private final LoadFriendshipsForUserUseCase loadFriendshipsForUserUseCase;
+    private final LoadUserByKeycloakIdUseCase loadUserByKeycloakIdUseCase;
     private final FriendshipMapper friendshipMapper;
 
-    public FriendshipQueryController(LoadFriendshipPort loadFriendshipPort, LoadUserPort loadUserPort, FriendshipMapper friendshipMapper) {
-        this.loadFriendshipPort = loadFriendshipPort;
-        this.loadUserPort = loadUserPort;
+    public FriendshipQueryController(LoadFriendshipsForUserUseCase loadFriendshipsForUserUseCase, LoadUserByKeycloakIdUseCase loadUserByKeycloakIdUseCase, FriendshipMapper friendshipMapper) {
+        this.loadFriendshipsForUserUseCase = loadFriendshipsForUserUseCase;
+        this.loadUserByKeycloakIdUseCase = loadUserByKeycloakIdUseCase;
         this.friendshipMapper = friendshipMapper;
     }
 
-
     @Operation(
-            summary = "Get all users",
-            description = "Retrieves a list of all registered users in the system"
+            summary = "Get all friendships for user",
+            description = "Retrieves a list of all friendships for a user"
     )
-    @ApiResponse(responseCode = "200", description = "List of users returned successfully")
+    @ApiResponse(responseCode = "200", description = "List of friendships returned successfully")
     @GetMapping("/my-friendships")
     public ResponseEntity<List<FriendshipResponseDto>> getFriendships(@AuthenticationPrincipal Jwt jwt) {
         String keycloakId = jwt.getSubject();
 
-        User user = loadUserPort.loadUserByKeyCloakId(keycloakId)
-                .orElseThrow(() -> new UserNotFoundException(keycloakId));
+        User user = loadUserByKeycloakIdUseCase.loadUserByKeyCloakId(
+                new LoadUserByKeyCloakIdCommand(keycloakId)).orElseThrow(
+                        () -> new UserNotFoundException(keycloakId));
 
-        List<Friendship> friendships = loadFriendshipPort.loadFriendsByUserId(user.getId());
+        List<Friendship> friendships = loadFriendshipsForUserUseCase.loadFriendshipsByUserId(new LoadFriendshipsForUserCommand(user.getId()));
 
         return ResponseEntity.ok(
                 friendships.stream().map(FriendshipResponseDto::fromDomain).toList()
