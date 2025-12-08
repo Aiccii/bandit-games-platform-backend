@@ -37,8 +37,11 @@ public class AcceptFriendRequestUseCaseImpl implements AcceptFriendRequestUseCas
         FriendRequest friendRequest = loadFriendRequestPort.findById(command.friendRequestId());
         friendRequest.acceptFriendRequest();
         updateFriendRequestPort.update(friendRequest);
-        Friendship friendship = new Friendship(friendRequest.getSenderId(), friendRequest.getReceiverId(), LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        Friendship friendship = new Friendship(friendRequest.getSenderId(), friendRequest.getReceiverId(), now);
+        Friendship friendship1 = new Friendship(friendRequest.getReceiverId(), friendRequest.getSenderId(), now);
         createFriendshipPort.create(friendship);
+        createFriendshipPort.create(friendship1);
     }
 
 }
