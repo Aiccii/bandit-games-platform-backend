@@ -22,6 +22,30 @@ public interface LoadFriendRequestPort {
     FriendRequest findById(FriendRequestId id);
 
     /**
+     * loads all pending friend requests for both sent and received
+     * @param userId the user id
+     * @return a list of friend requests
+     */
+    List<FriendRequest> loadPendingFriendRequests(UserId userId);
+
+
+    /**
+     * loads all pending friend requests for sent
+     * @param userId the user id
+     * @return a list of friend requests
+     */
+    List<FriendRequest> loadPendingSentFriendRequests(UserId userId);
+
+
+    /**
+     * loads all pending friend requests for received
+     * @param userId the user id
+     * @return a list of friend requests
+     */
+    List<FriendRequest> loadPendingReceivedFriendRequests(UserId userId);
+
+
+    /**
      * Finds all friend requests for a user (sent)
      *
      * @param userId the user's ID
