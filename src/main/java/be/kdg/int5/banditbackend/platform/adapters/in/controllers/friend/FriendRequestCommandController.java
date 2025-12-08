@@ -35,6 +35,7 @@ public class FriendRequestCommandController {
         this.rejectFriendRequestUseCase = rejectFriendRequestUseCase;
     }
 
+
     @Operation(
             summary = "Create a new friend request",
             description = "Creates a new friend request in the system with the provided friend request information"
@@ -54,8 +55,6 @@ public class FriendRequestCommandController {
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
 
     }
-
-
 
 
 

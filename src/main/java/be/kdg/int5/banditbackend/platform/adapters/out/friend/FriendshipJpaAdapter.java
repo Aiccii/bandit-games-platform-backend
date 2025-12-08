@@ -43,7 +43,9 @@ public class FriendshipJpaAdapter implements CreateFriendshipPort, LoadFriendshi
      */
     @Override
     public List<Friendship> loadFriendsByUserId(UserId userId) {
-        return List.of();
+        List<FriendshipJpaEntity> friendshipJpa = friendshipJpaRepository.findAllByUserId(userId.uuid());
+        return friendshipJpa.stream()
+                .map(friendshipMapper::toDomainEntity).toList();
     }
 
     /**
@@ -67,6 +69,9 @@ public class FriendshipJpaAdapter implements CreateFriendshipPort, LoadFriendshi
      */
     @Override
     public Friendship create(Friendship friendship) {
-        return null;
+        FriendshipJpaEntity jpa = friendshipJpaRepository.save(
+                friendshipMapper.toJpaEntity(friendship));
+
+        return friendshipMapper.toDomainEntity(jpa);
     }
 }
