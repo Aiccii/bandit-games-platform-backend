@@ -9,9 +9,9 @@ import java.time.LocalDateTime;
 
 @Getter
 @NoArgsConstructor
-public class Friend {
+public class Friendship {
 
-    private FriendId id;
+    private FriendshipId id;
 
     private UserId userId;
 
@@ -20,7 +20,7 @@ public class Friend {
     private LocalDateTime createdAt;
 
 
-    public Friend(FriendId id, UserId userId, UserId friendId, LocalDateTime createdAt) {
+    public Friendship(FriendshipId id, UserId userId, UserId friendId, LocalDateTime createdAt) {
         this.id = id;
         this.userId = userId;
         this.friendId = friendId;
@@ -28,7 +28,7 @@ public class Friend {
     }
 
 
-    public Friend(UserId userId, UserId friendId, LocalDateTime createdAt) {
+    public Friendship(UserId userId, UserId friendId, LocalDateTime createdAt) {
         this.userId = userId;
         this.friendId = friendId;
         this.createdAt = createdAt;

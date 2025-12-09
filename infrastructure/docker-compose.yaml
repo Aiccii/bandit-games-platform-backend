@@ -1,6 +1,33 @@
 name: bandit-backend
 
 services:
+  app_springboot:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: bandit-springboot
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: 'dev'
+      SPRING_DATASOURCE_URL: 'jdbc:postgresql://app_postgres:5432/kdg'
+      SPRING_DATASOURCE_USERNAME: 'user'
+      SPRING_DATASOURCE_PASSWORD: 'password'
+      SPRING_RABBITMQ_HOST: 'app_rabbitmq'
+      SPRING_RABBITMQ_PORT: '5672'
+      SPRING_RABBITMQ_USERNAME: 'user'
+      SPRING_RABBITMQ_PASSWORD: 'password'
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: 'http://idp_keycloak:8080/realms/bandit-platform/protocol/openid-connect/certs'
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: 'http://idp_keycloak:8080/realms/bandit-platform'
+    ports:
+      - '8080:8080'
+    depends_on:
+      - app_postgres
+      - app_rabbitmq
+      - idp_keycloak
+    networks:
+      - kdg-backend
+      - kdg-kc
+
   app_postgres:
     image: postgres:17.6-alpine
     restart: always
