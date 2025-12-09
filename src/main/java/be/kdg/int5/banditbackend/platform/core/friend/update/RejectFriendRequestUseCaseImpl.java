@@ -1,9 +1,8 @@
-package be.kdg.int5.banditbackend.platform.core.friend;
+package be.kdg.int5.banditbackend.platform.core.friend.update;
 
 import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequest;
 import be.kdg.int5.banditbackend.platform.port.in.friend.update.RejectFriendRequestCommand;
 import be.kdg.int5.banditbackend.platform.port.in.friend.update.RejectFriendRequestUseCase;
-import be.kdg.int5.banditbackend.platform.port.out.friend.DeleteFriendRequestPort;
 import be.kdg.int5.banditbackend.platform.port.out.friend.LoadFriendRequestPort;
 import be.kdg.int5.banditbackend.platform.port.out.friend.UpdateFriendRequestPort;
 import lombok.extern.slf4j.Slf4j;
