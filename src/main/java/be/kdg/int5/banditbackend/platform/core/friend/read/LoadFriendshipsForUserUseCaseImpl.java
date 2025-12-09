@@ -1,4 +1,4 @@
-package be.kdg.int5.banditbackend.platform.core.friend;
+package be.kdg.int5.banditbackend.platform.core.friend.read;
 
 import be.kdg.int5.banditbackend.platform.domain.friend.Friendship;
 import be.kdg.int5.banditbackend.platform.port.in.friend.read.LoadFriendshipsForUserCommand;

@@ -27,7 +27,7 @@ import java.util.List;
 
 @RestController
 @Slf4j
-@Tag(name = "Friendship Command", description = "Endpoints for Querying the Friendships")
+@Tag(name = "Friendship Query", description = "Endpoints for Querying the Friendships")
 public class FriendshipQueryController {
 
     private final LoadFriendshipsForUserUseCase loadFriendshipsForUserUseCase;

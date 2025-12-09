@@ -1,4 +1,4 @@
-package be.kdg.int5.banditbackend.platform.core.friend;
+package be.kdg.int5.banditbackend.platform.core.friend.update;
 
 import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequest;
 import be.kdg.int5.banditbackend.platform.domain.friend.Friendship;
