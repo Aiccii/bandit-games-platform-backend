@@ -1,0 +1,28 @@
+### game command controller tests
+### base url: http://localhost:8080
+
+### create a new game
+POST http://localhost:8080/create-game
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "chess",
+  "description": "classic board game",
+  "numberOfPlayers": 2,
+  "gameType": "board",
+  "hasAi": true,
+  "aiLevels": ["easy", "medium", "hard"]
+}
+
+###
+
+### add game to user favourites
+PUT http://localhost:8080/users/favourite-games/add
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "userId": "00000000-0000-0000-0000-000000000001",
+  "gameId": "00000000-0000-0000-0000-000000000002"
+}

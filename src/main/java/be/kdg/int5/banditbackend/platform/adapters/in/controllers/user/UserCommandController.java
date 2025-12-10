@@ -1,5 +1,8 @@
 package be.kdg.int5.banditbackend.platform.adapters.in.controllers.user;
 
+import be.kdg.int5.banditbackend.platform.adapters.in.request.user.CreateUserRequest;
+import be.kdg.int5.banditbackend.platform.adapters.in.request.user.DeleteUserRequest;
+import be.kdg.int5.banditbackend.platform.adapters.in.request.user.UpdateUserRequest;
 import be.kdg.int5.banditbackend.platform.adapters.in.response.user.UserResponseDto;
 import be.kdg.int5.banditbackend.platform.domain.user.Role;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
@@ -8,6 +11,7 @@ import be.kdg.int5.banditbackend.platform.port.in.user.create.CreateUserCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.create.CreateUserUseCase;
 import be.kdg.int5.banditbackend.platform.port.in.user.delete.DeleteUserCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.delete.DeleteUserUseCase;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByIdCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByIdUseCase;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKeyCloakIdCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKeycloakIdUseCase;
@@ -73,7 +77,7 @@ public class UserCommandController {
 
             loadUserByKeycloakIdUseCase.loadUserByKeyCloakId(new LoadUserByKeyCloakIdCommand(keycloakId))
                     .orElseGet(() -> {
-                        CreateUserCommand command = new CreateUserCommand(new User(
+                        User newUser = new User(
                                 UserId.create(),
                                 username,
                                 email,
@@ -81,9 +85,9 @@ public class UserCommandController {
                                 lastName,
                                 role,
                                 keycloakId
-                        ));
+                        );
                         log.info("Creating new user for keycloakId: {}", keycloakId);
-                        return createUserUseCase.createUser(command);
+                        return createUserUseCase.createUser(new CreateUserCommand(newUser));
                     });
             log.debug("User registration check completed for keycloakId: {}", keycloakId);
 
@@ -103,13 +107,23 @@ public class UserCommandController {
             @ApiResponse(responseCode = "400", description = "Invalid user data provided")
     })
     @PostMapping("/users")
-    public ResponseEntity<UserResponseDto> create(@RequestBody CreateUserCommand command) {
-        log.info("Creating new user with username: {}", command.user().getUsername());
+    public ResponseEntity<UserResponseDto> create(@RequestBody CreateUserRequest request) {
+        log.info("Creating new user with username: {}", request.username());
 
-        User user = createUserUseCase.createUser(command);
+        User user = new User(
+                UserId.create(),
+                request.username(),
+                request.email(),
+                request.givenName(),
+                request.familyName(),
+                request.role(),
+                request.keycloakId()
+        );
 
-        UserResponseDto userResponseDto = UserResponseDto.fromDomain(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body(userResponseDto);
+        User createdUser = createUserUseCase.createUser(new CreateUserCommand(user));
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(UserResponseDto.fromDomain(createdUser));
     }
 
 
@@ -122,13 +136,26 @@ public class UserCommandController {
             @ApiResponse(responseCode = "404", description = "User not found")
     })
     @PutMapping("/users")
-    public ResponseEntity<UserResponseDto> update(@RequestBody UpdateUserCommand command) {
-        log.info("Updating user with id: {}", command.user().getId());
+    public ResponseEntity<UserResponseDto> update(@RequestBody UpdateUserRequest request) {
+        log.info("Updating user with id: {}", request.userId());
 
-        User user = updateUserUseCase.updateUser(command);
+        // Load existing user to get keycloakId
+        User existingUser = loadUserByIdUseCase.loadUserById(new LoadUserByIdCommand(new UserId(request.userId())))
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        UserResponseDto userResponseDto = UserResponseDto.fromDomain(user);
-        return ResponseEntity.ok(userResponseDto);
+        User user = new User(
+                new UserId(request.userId()),
+                request.username(),
+                request.email(),
+                request.givenName(),
+                request.familyName(),
+                request.role(),
+                existingUser.getKeycloakId()
+        );
+
+        User updatedUser = updateUserUseCase.updateUser(new UpdateUserCommand(user));
+
+        return ResponseEntity.ok(UserResponseDto.fromDomain(updatedUser));
     }
 
 
@@ -142,10 +169,14 @@ public class UserCommandController {
             @ApiResponse(responseCode = "404", description = "User not found")
     })
     @DeleteMapping("/users")
-    public ResponseEntity<Void> delete(@RequestBody DeleteUserCommand command) {
-        log.info("Deleting user with id: {}", command.user().getId());
+    public ResponseEntity<Void> delete(@RequestBody DeleteUserRequest request) {
+        log.info("Deleting user with id: {}", request.userId());
 
-        deleteUserUseCase.deleteUser(command);
+        // Load existing user to pass to command
+        User existingUser = loadUserByIdUseCase.loadUserById(new LoadUserByIdCommand(new UserId(request.userId())))
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        deleteUserUseCase.deleteUser(new DeleteUserCommand(existingUser));
 
         return ResponseEntity.noContent().build();
     }

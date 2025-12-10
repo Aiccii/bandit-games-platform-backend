@@ -1,0 +1,35 @@
+### user query controller tests
+### base url: http://localhost:8080
+
+### get all users
+GET http://localhost:8080/users
+
+###
+
+### get user by id
+GET http://localhost:8080/users/00000000-0000-0000-0000-000000000001
+
+###
+
+### get user by username
+GET http://localhost:8080/users/username/testuser
+
+###
+
+### get user by email
+GET http://localhost:8080/users/email/test@example.com
+
+###
+
+### search users by email pattern
+GET http://localhost:8080/users/search/email?email=test
+
+###
+
+### search users by username pattern
+GET http://localhost:8080/users/search/username?username=test
+
+###
+
+### search users by email or username
+GET http://localhost:8080/users/search?query=test

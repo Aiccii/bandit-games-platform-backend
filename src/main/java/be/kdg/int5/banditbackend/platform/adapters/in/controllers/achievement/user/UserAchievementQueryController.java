@@ -1,0 +1,13 @@
+package be.kdg.int5.banditbackend.platform.adapters.in.controllers.achievement.user;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@Slf4j
+@Tag(name = "User Achievement Query Controller", description = "Endpoints Querying User Achievements")
+public class UserAchievementQueryController {
+
+
+}

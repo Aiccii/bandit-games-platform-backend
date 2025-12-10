@@ -1,0 +1,32 @@
+### friend request command controller tests
+### base url: http://localhost:8080
+
+### create a new friend request
+POST http://localhost:8080/create-friend-request
+Content-Type: application/json
+
+{
+  "senderId": "00000000-0000-0000-0000-000000000001",
+  "receiverId": "00000000-0000-0000-0000-000000000002",
+  "requestType": "FRIEND"
+}
+
+###
+
+### accept a friend request
+PUT http://localhost:8080/accept-friend-request
+Content-Type: application/json
+
+{
+  "friendRequestId": "00000000-0000-0000-0000-000000000003"
+}
+
+###
+
+### reject a friend request
+PUT http://localhost:8080/reject-friend-request
+Content-Type: application/json
+
+{
+  "friendRequestId": "00000000-0000-0000-0000-000000000003"
+}
