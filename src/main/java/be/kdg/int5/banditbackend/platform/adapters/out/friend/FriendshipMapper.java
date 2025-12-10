@@ -6,13 +6,13 @@ import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import org.springframework.stereotype.Component;
 
 /**
- * Custom mapper class to map between Friendship JPA entity and domain entity.
+ * mapper class to map between Friendship JPA entity and domain entity
  */
 @Component
 public class FriendshipMapper {
 
     /**
-     * Maps the domain entity to the JPA entity.
+     * maps the domain entity to the JPA entity
      *
      * @param friendship the domain object
      * @return a JPA entity
@@ -32,7 +32,7 @@ public class FriendshipMapper {
     }
 
     /**
-     * Maps the JPA entity to the domain entity.
+     * maps the JPA entity to the domain entity
      *
      * @param entity the JPA entity
      * @return a domain entity
@@ -51,11 +51,11 @@ public class FriendshipMapper {
     }
 
     /**
-     * Updates an existing JPA entity from a domain Friendship.
-     * Only updates non-null values from the domain object.
+     * Updates an existing JPA entity from a domain Friendship
+     * Only updates non-null values from the domain object
      *
      * @param friendship the domain Friendship with updated values
-     * @param jpaEntity  the JPA entity to update
+     * @param jpaEntity the JPA entity to update
      */
     public void updateEntityFromDomain(Friendship friendship, FriendshipJpaEntity jpaEntity) {
         if (friendship == null || jpaEntity == null) {

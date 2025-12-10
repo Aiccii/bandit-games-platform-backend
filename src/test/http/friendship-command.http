@@ -1,0 +1,6 @@
+### friendship command controller tests
+### base url: http://localhost:8080
+
+### delete a friendship
+DELETE http://localhost:8080/friendships?friendshipId=00000000-0000-0000-0000-000000000001
+Authorization: Bearer {{token}}

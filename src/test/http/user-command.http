@@ -1,0 +1,46 @@
+### user command controller tests
+### base url: http://localhost:8080
+
+### home endpoint - auto registers user from jwt
+GET http://localhost:8080/
+Authorization: Bearer {{token}}
+
+###
+
+### create a new user
+POST http://localhost:8080/users
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "test@example.com",
+  "givenName": "Test",
+  "familyName": "User",
+  "role": "USER",
+  "keycloakId": "test-keycloak-id-123"
+}
+
+###
+
+### update an existing user
+PUT http://localhost:8080/users
+Content-Type: application/json
+
+{
+  "userId": "00000000-0000-0000-0000-000000000001",
+  "username": "updateduser",
+  "email": "updated@example.com",
+  "givenName": "Updated",
+  "familyName": "User",
+  "role": "USER"
+}
+
+###
+
+### delete a user
+DELETE http://localhost:8080/users
+Content-Type: application/json
+
+{
+  "userId": "00000000-0000-0000-0000-000000000001"
+}

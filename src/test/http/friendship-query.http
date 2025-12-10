@@ -1,0 +1,6 @@
+### friendship query controller tests
+### base url: http://localhost:8080
+
+### get all friendships for authenticated user
+GET http://localhost:8080/my-friendships
+Authorization: Bearer {{token}}

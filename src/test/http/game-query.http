@@ -1,0 +1,5 @@
+### game query controller tests
+### base url: http://localhost:8080
+
+### get all games
+GET http://localhost:8080/all-games

@@ -1,0 +1,13 @@
+### game achievement command controller tests
+### base url: http://localhost:8080
+
+### create a new game achievement
+POST http://localhost:8080/create-game-achievement
+Content-Type: application/json
+
+{
+  "gameId": "00000000-0000-0000-0000-000000000001",
+  "name": "first blood",
+  "description": "get your first kill in the game",
+  "criteria": "kill 1 enemy"
+}

@@ -1,0 +1,12 @@
+### friend request query controller tests
+### base url: http://localhost:8080
+
+### get all sent pending friend requests for authenticated user
+GET http://localhost:8080/my-friend-requests/sent
+Authorization: Bearer {{token}}
+
+###
+
+### get all received pending friend requests for authenticated user
+GET http://localhost:8080/my-friend-requests/received
+Authorization: Bearer {{token}}

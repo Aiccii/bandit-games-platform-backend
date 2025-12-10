@@ -1,7 +1,9 @@
 package be.kdg.int5.banditbackend.platform.adapters.in.controllers.game;
 
+import be.kdg.int5.banditbackend.platform.adapters.in.request.game.AddGameToFavouritesRequest;
 import be.kdg.int5.banditbackend.platform.adapters.in.request.game.CreateGameRequest;
 import be.kdg.int5.banditbackend.platform.adapters.in.response.game.GameResponseDto;
+import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import be.kdg.int5.banditbackend.platform.domain.game.Game;
 import be.kdg.int5.banditbackend.platform.domain.game.GameId;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
@@ -97,19 +99,19 @@ public class GameCommandController {
     })
     @PutMapping("/users/favourite-games/add")
     public ResponseEntity<Void> favouriteGame(
-            @RequestBody AddGameToFavouritesCommand command,
+            @RequestBody AddGameToFavouritesRequest request,
             @AuthenticationPrincipal Jwt jwt) {
 
         if (jwt == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        log.info("User {} favouriting game {}", command.userId(), command.gameId());
+        log.info("User {} favouriting game {}", request.userId(), request.gameId());
 
         String userIdFromToken = jwt.getClaimAsString("sub");
         UUID tokenUserId = UUID.fromString(userIdFromToken);
 
-        LoadUserByIdCommand userCommand = new LoadUserByIdCommand(command.userId());
+        LoadUserByIdCommand userCommand = new LoadUserByIdCommand(new UserId(request.userId()));
         Optional<User> user = loadUserByIdUseCase.loadUserById(userCommand);
 
         if (user.isEmpty()) {
@@ -122,7 +124,9 @@ public class GameCommandController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
-        addGameToFavouritesUseCase.addGameToUserFavourites(command);
+        addGameToFavouritesUseCase.addGameToUserFavourites(
+                new AddGameToFavouritesCommand(new UserId(request.userId()), new GameId(request.gameId()))
+        );
 
         return ResponseEntity.noContent().build();
     }
