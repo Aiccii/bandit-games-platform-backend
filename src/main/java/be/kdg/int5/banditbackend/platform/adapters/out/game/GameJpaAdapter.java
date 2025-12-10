@@ -37,8 +37,7 @@ public class GameJpaAdapter implements CreateGamePort, LoadGamePort, UpdateGameP
     public Game createGame(Game game) {
         GameJpaEntity jpaEntity = mapper.toJpaEntity(game);
         GameJpaEntity savedEntity = repository.save(jpaEntity);
-        Game gameMapped = GameResponseDto.fromEntity(savedEntity).toDomainEntity();
-        return gameMapped;
+        return GameResponseDto.fromEntity(savedEntity).toDomainEntity();
     }
 
 
