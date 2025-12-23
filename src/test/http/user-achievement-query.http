@@ -1,0 +1,6 @@
+### user achievement query controller tests
+### base url: http://localhost:8080
+
+### get user achievements for a game
+GET http://localhost:8080/users/00000000-0000-0000-0000-000000000001/games/00000000-0000-0000-0000-000000000001/achievements
+Content-Type: application/json

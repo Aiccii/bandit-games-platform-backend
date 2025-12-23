@@ -1,0 +1,11 @@
+@token = variable value
+@baseUrl = http://localhost:8080
+
+### Lobby Query Controller Tests
+
+### Get available lobbies for a game
+GET {{baseUrl}}/games/00000000-0000-0000-0000-000000000002/lobbies
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###

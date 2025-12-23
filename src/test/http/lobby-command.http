@@ -1,0 +1,73 @@
+@token = variable value
+@baseUrl = http://localhost:8080
+
+### Lobby Command Controller Tests
+
+### Create a new lobby
+POST {{baseUrl}}/lobbies?userId=00000000-0000-0000-0000-000000000001
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "gameId": "00000000-0000-0000-0000-000000000002",
+  "maxPlayers": 4,
+  "isPrivate": false
+}
+
+###
+
+### Create a private lobby
+POST {{baseUrl}}/lobbies?userId=00000000-0000-0000-0000-000000000001
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "gameId": "00000000-0000-0000-0000-000000000002",
+  "maxPlayers": 2,
+  "isPrivate": true
+}
+
+###
+
+### Join an existing lobby
+POST {{baseUrl}}/lobbies/00000000-0000-0000-0000-000000000003/join?userId=00000000-0000-0000-0000-000000000004
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Leave a lobby
+POST {{baseUrl}}/lobbies/00000000-0000-0000-0000-000000000003/leave?userId=00000000-0000-0000-0000-000000000004
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Start a game (as lobby creator)
+POST {{baseUrl}}/api/lobbies/00000000-0000-0000-0000-000000000003/start?userId=00000000-0000-0000-0000-000000000001
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Start a game - should fail (not the creator)
+POST {{baseUrl}}/api/lobbies/00000000-0000-0000-0000-000000000003/start?userId=00000000-0000-0000-0000-000000000004
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Start a game - should fail (not enough players)
+# This should return 400 if the lobby doesn't have minimum required players
+POST {{baseUrl}}/api/lobbies/00000000-0000-0000-0000-000000000005/start?userId=00000000-0000-0000-0000-000000000001
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Start a game - should fail (lobby not found)
+POST {{baseUrl}}/api/lobbies/00000000-0000-0000-0000-000000000099/start?userId=00000000-0000-0000-0000-000000000001
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###

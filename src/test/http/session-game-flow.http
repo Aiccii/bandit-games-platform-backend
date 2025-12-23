@@ -1,0 +1,316 @@
+@baseUrl = http://localhost:8080
+@keycloakUrl = http://localhost:8180
+
+# TicTacToe Game Flow Test
+# Run these requests in order to test the full game flow
+#
+# Prerequisites:
+# 1. Infrastructure running: cd infrastructure && docker-compose up -d
+# 2. Backend running: ./mvnw spring-boot:run
+# 3. TicTacToe Python service running: cd examples/tictactoe && python -m src.api.main
+# 4. Users created in Keycloak (see create-user-keycloak.http)
+
+### ===== PLAYER 1 LOGIN & SETUP =====
+
+### Step 0a: Player 1 - Login to Keycloak
+POST {{keycloakUrl}}/realms/bandit-platform/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=bandit-backend&client_secret=sJi6NzxbQeM5yAqFCGQVCMoTZ9EwgKHm&grant_type=password&username=user@example.com&password=secret
+
+> {%
+    client.global.set("token", response.body.access_token);
+    client.global.set("player1Token", response.body.access_token);
+    client.log("Player 1 logged in");
+%}
+
+###
+
+### Step 0b: Player 1 - Auto-register by calling home endpoint
+GET {{baseUrl}}/
+Authorization: Bearer {{player1Token}}
+
+###
+
+### Step 0c: Player 1 - Get user details to capture user ID
+GET {{baseUrl}}/users/email/user@example.com
+Authorization: Bearer {{player1Token}}
+
+> {%
+    client.global.set("player1Id", response.body.id);
+    client.log("Player 1 ID: " + response.body.id);
+%}
+
+###
+
+### ===== PLAYER 2 CREATION & LOGIN (for PvP) =====
+
+### Step 0d: Get admin token from Keycloak master realm
+POST {{keycloakUrl}}/realms/master/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=admin-cli&username=admin&password=admin&grant_type=password
+
+> {%
+    client.global.set("adminToken", response.body.access_token);
+    client.log("Got admin token");
+%}
+
+###
+
+### Step 0e: Create Player 2 in Keycloak
+POST {{keycloakUrl}}/admin/realms/bandit-platform/users
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "username": "player2",
+  "email": "player2@example.com",
+  "firstName": "Player",
+  "lastName": "Two",
+  "enabled": true,
+  "credentials": [
+    {
+      "type": "password",
+      "value": "secret",
+      "temporary": false
+    }
+  ]
+}
+
+###
+
+### Step 0f: Player 2 - Login to Keycloak
+POST {{keycloakUrl}}/realms/bandit-platform/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=bandit-backend&client_secret=sJi6NzxbQeM5yAqFCGQVCMoTZ9EwgKHm&grant_type=password&username=player2@example.com&password=secret
+
+> {%
+    client.global.set("player2Token", response.body.access_token);
+    client.log("Player 2 logged in");
+%}
+
+###
+
+### Step 0g: Player 2 - Auto-register
+GET {{baseUrl}}/
+Authorization: Bearer {{player2Token}}
+
+###
+
+### Step 0h: Player 2 - Get user details
+GET {{baseUrl}}/users/email/player2@example.com
+Authorization: Bearer {{player2Token}}
+
+> {%
+    client.global.set("player2Id", response.body.id);
+    client.log("Player 2 ID: " + response.body.id);
+%}
+
+###
+
+### ===== GAME SETUP =====
+
+### Step 1: Create a game definition (as Player 1)
+POST {{baseUrl}}/create-game
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "title": "TicTacToe",
+  "description": "Classic Tic Tac Toe game",
+  "numberOfPlayers": 2,
+  "gameType": "TICTACTOE",
+  "hasAi": true,
+  "aiLevels": ["easy", "intermediate", "hard"]
+}
+
+> {%
+    client.global.set("gameId", response.body.id);
+    client.log("Created game with ID: " + response.body.id);
+%}
+
+###
+
+### Step 2: Create a lobby for the game (Player 1)
+POST {{baseUrl}}/users/{{player1Id}}/lobbies
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "gameId": "{{gameId}}"
+}
+
+> {%
+    client.global.set("lobbyId", response.body.id);
+    client.log("Created lobby with ID: " + response.body.id);
+%}
+
+###
+
+### Step 3: Player 2 joins the lobby
+POST {{baseUrl}}/lobbies/{{lobbyId}}/join?userId={{player2Id}}
+Content-Type: application/json
+Authorization: Bearer {{player2Token}}
+
+###
+
+### Step 4: Player 1 starts the game
+POST {{baseUrl}}/api/lobbies/{{lobbyId}}/start?userId={{player1Id}}
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+> {%
+    client.global.set("sessionId", response.body.sessionId);
+    client.log("Started game with session ID: " + response.body.sessionId);
+%}
+
+###
+
+### Step 5: Create a game session (alternative - direct session creation)
+# Note: Usually session is created via Step 4 (start game), this is for manual testing
+POST {{baseUrl}}/api/sessions
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "lobbyId": "{{lobbyId}}",
+  "gameId": "{{gameId}}",
+  "participants": ["{{player1Id}}", "{{player2Id}}"],
+  "mode": "pvp",
+  "playerSymbol": "X",
+  "aiDifficulty": null
+}
+
+> {%
+    client.global.set("sessionId", response.body.id);
+    client.log("Created session with ID: " + response.body.id);
+%}
+
+###
+
+### ===== GAME MOVES (PvP) =====
+
+### Step 6: Player 1 (X) makes first move - top left (0,0)
+POST {{baseUrl}}/api/sessions/{{sessionId}}/moves?playerId={{player1Id}}
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "row": 0,
+  "col": 0
+}
+
+###
+
+### Step 7: Player 2 (O) makes move - center (1,1)
+POST {{baseUrl}}/api/sessions/{{sessionId}}/moves?playerId={{player2Id}}
+Content-Type: application/json
+Authorization: Bearer {{player2Token}}
+
+{
+  "row": 1,
+  "col": 1
+}
+
+###
+
+### Step 8: Player 1 makes second move - top center (0,1)
+POST {{baseUrl}}/api/sessions/{{sessionId}}/moves?playerId={{player1Id}}
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "row": 0,
+  "col": 1
+}
+
+###
+
+### Step 9: Player 2 makes second move - bottom right (2,2)
+POST {{baseUrl}}/api/sessions/{{sessionId}}/moves?playerId={{player2Id}}
+Content-Type: application/json
+Authorization: Bearer {{player2Token}}
+
+{
+  "row": 2,
+  "col": 2
+}
+
+###
+
+### Step 10: Player 1 wins - top right (0,2) completes top row
+POST {{baseUrl}}/api/sessions/{{sessionId}}/moves?playerId={{player1Id}}
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "row": 0,
+  "col": 2
+}
+
+###
+
+### Get current game state
+GET {{baseUrl}}/api/sessions/{{sessionId}}/state
+Authorization: Bearer {{player1Token}}
+
+###
+
+### ===== PvAI Game Flow (Play Against AI) =====
+
+### Create a PvAI lobby (single player)
+POST {{baseUrl}}/users/{{player1Id}}/lobbies
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "gameId": "{{gameId}}"
+}
+
+> {%
+    client.global.set("aiLobbyId", response.body.id);
+    client.log("Created AI lobby with ID: " + response.body.id);
+%}
+
+###
+
+### Create a PvAI session (play against AI)
+POST {{baseUrl}}/api/sessions
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "lobbyId": "{{aiLobbyId}}",
+  "gameId": "{{gameId}}",
+  "participants": ["{{player1Id}}"],
+  "mode": "pvai",
+  "playerSymbol": "X",
+  "aiDifficulty": "intermediate"
+}
+
+> {%
+    client.global.set("aiSessionId", response.body.id);
+    client.log("Created AI session with ID: " + response.body.id);
+%}
+
+###
+
+### Player makes move against AI (AI responds automatically)
+POST {{baseUrl}}/api/sessions/{{aiSessionId}}/moves?playerId={{player1Id}}
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "row": 0,
+  "col": 0
+}
+
+###
+
+### Get AI game state
+GET {{baseUrl}}/api/sessions/{{aiSessionId}}/state
+Authorization: Bearer {{player1Token}}
+
+###

@@ -1,0 +1,36 @@
+@token = variable value
+@baseUrl = http://localhost:8080
+
+### Lobby Invitation Controller Tests
+
+### Send a lobby invitation to a friend
+POST {{baseUrl}}/lobbies/00000000-0000-0000-0000-000000000003/invite?inviterId=00000000-0000-0000-0000-000000000001
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "friendId": "00000000-0000-0000-0000-000000000004"
+}
+
+###
+
+### Accept a lobby invitation
+POST {{baseUrl}}/invitations/00000000-0000-0000-0000-000000000005/accept?userId=00000000-0000-0000-0000-000000000004
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Decline a lobby invitation
+POST {{baseUrl}}/invitations/00000000-0000-0000-0000-000000000005/decline?userId=00000000-0000-0000-0000-000000000004
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###
+
+### Get pending invitations for a user
+GET {{baseUrl}}/users/00000000-0000-0000-0000-000000000004/invitations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+###

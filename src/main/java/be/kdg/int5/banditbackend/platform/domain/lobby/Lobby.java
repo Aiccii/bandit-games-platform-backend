@@ -7,7 +7,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Getter
 @NoArgsConstructor
@@ -21,7 +23,7 @@ public class Lobby {
 
     private List<UserId> participants;
 
-    private LobbyStatus  status;
+    private LobbyStatus status;
 
     private int maxPlayers;
 
@@ -34,7 +36,7 @@ public class Lobby {
         this.id = id;
         this.gameId = gameId;
         this.createdBy = createdBy;
-        this.participants = participants;
+        this.participants = participants != null ? new ArrayList<>(participants) : new ArrayList<>();
         this.status = status;
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
@@ -45,10 +47,83 @@ public class Lobby {
     public Lobby(GameId gameId, UserId createdBy, List<UserId> participants, LobbyStatus status, int maxPlayers, int minPlayers, LocalDateTime createdAt) {
         this.gameId = gameId;
         this.createdBy = createdBy;
-        this.participants = participants;
+        this.participants = participants != null ? new ArrayList<>(participants) : new ArrayList<>();
         this.status = status;
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
         this.createdAt = createdAt;
+    }
+
+    public boolean isFull() {
+        return participants.size() >= maxPlayers;
+    }
+
+    public boolean hasPlayer(UserId userId) {
+        return participants.stream().anyMatch(p -> p.uuid().equals(userId.uuid()));
+    }
+
+    public boolean isJoinable() {
+        return status == LobbyStatus.WAITING && !isFull();
+    }
+
+    public boolean canLeave() {
+        return status == LobbyStatus.WAITING;
+    }
+
+    public boolean hasStarted() {
+        return status == LobbyStatus.IN_PROGRESS;
+    }
+
+    public boolean isCreator(UserId userId) {
+        return createdBy.uuid().equals(userId.uuid());
+    }
+
+    public boolean isEmpty() {
+        return participants.isEmpty();
+    }
+
+    public void addPlayer(UserId userId) {
+        if (participants instanceof ArrayList) {
+            participants.add(userId);
+        } else {
+            participants = new ArrayList<>(participants);
+            participants.add(userId);
+        }
+    }
+
+    public void removePlayer(UserId userId) {
+        participants = participants.stream()
+                .filter(p -> !p.uuid().equals(userId.uuid()))
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public void assignNewCreator() {
+        if (!participants.isEmpty()) {
+            this.createdBy = participants.get(0);
+        }
+    }
+
+    public void disband() {
+        this.status = LobbyStatus.CANCELLED;
+        this.participants = new ArrayList<>();
+    }
+
+    public void setStatus(LobbyStatus status) {
+        this.status = status;
+    }
+
+    public boolean canStart() {
+        return status == LobbyStatus.WAITING && participants.size() >= minPlayers;
+    }
+
+    public boolean hasEnoughPlayers() {
+        return participants.size() >= minPlayers;
+    }
+
+    public void start() {
+        if (!canStart()) {
+            throw new IllegalStateException("Cannot start lobby: either not in WAITING state or not enough players");
+        }
+        this.status = LobbyStatus.IN_PROGRESS;
     }
 }

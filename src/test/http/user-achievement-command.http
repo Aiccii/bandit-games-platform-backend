@@ -1,0 +1,10 @@
+### user achievement command controller tests
+### base url: http://localhost:8080
+
+### unlock an achievement for a user (first time - should return 201)
+POST http://localhost:8080/users/00000000-0000-0000-0000-000000000001/achievements/00000000-0000-0000-0000-000000000001/unlock
+Content-Type: application/json
+
+### unlock the same achievement again (idempotent - should return 200)
+POST http://localhost:8080/users/00000000-0000-0000-0000-000000000001/achievements/00000000-0000-0000-0000-000000000001/unlock
+Content-Type: application/json
