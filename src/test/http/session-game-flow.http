@@ -94,13 +94,13 @@ client_id=bandit-backend&client_secret=sJi6NzxbQeM5yAqFCGQVCMoTZ9EwgKHm&grant_ty
 ###
 
 ### Step 0g: Player 2 - Auto-register
-GET {{baseUrl}}/
+GET localhost:8080/
 Authorization: Bearer {{player2Token}}
 
 ###
 
 ### Step 0h: Player 2 - Get user details
-GET {{baseUrl}}/users/email/player2@example.com
+GET localhost:8080/users/email/player2@example.com
 Authorization: Bearer {{player2Token}}
 
 > {%
@@ -162,6 +162,7 @@ Content-Type: application/json
 Authorization: Bearer {{player1Token}}
 
 > {%
+    console.log(response.body.sessionId)
     client.global.set("sessionId", response.body.sessionId);
     client.log("Started game with session ID: " + response.body.sessionId);
 %}

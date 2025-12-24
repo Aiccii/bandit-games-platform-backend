@@ -18,6 +18,7 @@ services:
       SPRING_RABBITMQ_PASSWORD: 'password'
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: 'http://idp_keycloak:8080/realms/bandit-platform/protocol/openid-connect/certs'
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: 'http://idp_keycloak:8080/realms/bandit-platform'
+      TICTACTOE_API_URL: 'http://tictactoe-api:8000'
     ports:
       - '8080:8080'
     depends_on:

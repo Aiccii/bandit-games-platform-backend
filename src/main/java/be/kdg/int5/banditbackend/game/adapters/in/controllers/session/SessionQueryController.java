@@ -1,11 +1,14 @@
 package be.kdg.int5.banditbackend.game.adapters.in.controllers.session;
 
 import be.kdg.int5.banditbackend.game.adapters.in.response.session.GameStateResponseDto;
+import be.kdg.int5.banditbackend.game.adapters.in.response.session.SessionResponseDto;
 import be.kdg.int5.banditbackend.game.adapters.out.tictactoe.TicTacToeHttpAdapter;
 import be.kdg.int5.banditbackend.game.domain.gamestate.GameState;
+import be.kdg.int5.banditbackend.game.domain.session.Session;
 import be.kdg.int5.banditbackend.game.domain.session.SessionId;
 import be.kdg.int5.banditbackend.game.port.in.session.read.LoadGameStateCommand;
 import be.kdg.int5.banditbackend.game.port.in.session.read.LoadGameStateUseCase;
+import be.kdg.int5.banditbackend.game.port.out.session.LoadSessionPort;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,12 +26,35 @@ import java.util.UUID;
 public class SessionQueryController {
 
     private final LoadGameStateUseCase loadGameStateUseCase;
+    private final LoadSessionPort loadSessionPort;
     private final TicTacToeHttpAdapter ticTacToeHttpAdapter;
 
     public SessionQueryController(LoadGameStateUseCase loadGameStateUseCase,
+                                  LoadSessionPort loadSessionPort,
                                   TicTacToeHttpAdapter ticTacToeHttpAdapter) {
         this.loadGameStateUseCase = loadGameStateUseCase;
+        this.loadSessionPort = loadSessionPort;
         this.ticTacToeHttpAdapter = ticTacToeHttpAdapter;
+    }
+
+    @Operation(
+            summary = "Get session",
+            description = "Gets a session by ID including its current status"
+    )
+    @ApiResponse(responseCode = "200", description = "Session retrieved successfully")
+    @ApiResponse(responseCode = "404", description = "Session not found")
+    @GetMapping("/{sessionId}")
+    public ResponseEntity<SessionResponseDto> getSession(@PathVariable UUID sessionId) {
+
+        log.info("Getting session {}", sessionId);
+
+        Optional<Session> session = loadSessionPort.findById(SessionId.of(sessionId));
+
+        if (session.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(SessionResponseDto.fromDomain(session.get()));
     }
 
     @Operation(

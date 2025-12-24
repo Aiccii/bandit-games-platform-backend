@@ -1,0 +1,265 @@
+@baseUrl = http://localhost:8080
+@keycloakUrl = http://localhost:8180
+
+# Async RabbitMQ Game Flow Test
+# Tests the async messaging pattern with Spring Modulith + RabbitMQ
+#
+# Prerequisites:
+# 1. Infrastructure running: cd infrastructure && docker compose up -d
+# 2. TicTacToe service running: tictactoe-api container
+# 3. RabbitMQ running with queues: tictactoe.commands, tictactoe.responses
+#
+# Expected flow:
+# 1. Create session → Returns with status: WAITING
+# 2. Spring Modulith externalizes event to RabbitMQ (after transaction commit)
+# 3. TicTacToe service receives, creates game, responds
+# 4. Backend listener updates session to IN_PROGRESS with externalGameId
+# 5. Poll session to verify status change
+
+### ===== SETUP: LOGIN =====
+
+### Step 1: Player 1 - Login to Keycloak
+POST {{keycloakUrl}}/realms/bandit-platform/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=bandit-backend&client_secret=sJi6NzxbQeM5yAqFCGQVCMoTZ9EwgKHm&grant_type=password&username=user@example.com&password=secret
+
+> {%
+    client.global.set("player1Token", response.body.access_token);
+    client.log("Player 1 logged in");
+%}
+
+###
+
+### Step 2: Auto-register player
+GET {{baseUrl}}/
+Authorization: Bearer {{player1Token}}
+
+###
+
+### Step 3: Get player ID
+GET {{baseUrl}}/users/email/user@example.com
+Authorization: Bearer {{player1Token}}
+
+> {%
+    client.global.set("player1Id", response.body.id);
+    client.log("Player 1 ID: " + response.body.id);
+%}
+
+###
+
+### ===== GAME SETUP =====
+
+### Step 4: Create a game definition
+POST {{baseUrl}}/create-game
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "title": "TicTacToe Async Test",
+  "description": "Testing async RabbitMQ flow",
+  "numberOfPlayers": 2,
+  "gameType": "TICTACTOE",
+  "hasAi": true,
+  "aiLevels": ["easy", "intermediate", "hard"]
+}
+
+> {%
+    client.global.set("gameId", response.body.id);
+    client.log("Created game with ID: " + response.body.id);
+%}
+
+###
+
+### Step 5: Create a lobby
+POST {{baseUrl}}/users/{{player1Id}}/lobbies
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "gameId": "{{gameId}}"
+}
+
+> {%
+    client.global.set("lobbyId", response.body.id);
+    client.log("Created lobby with ID: " + response.body.id);
+%}
+
+###
+
+### ===== ASYNC SESSION CREATION TEST =====
+
+### Step 6: Create session (ASYNC - returns WAITING status)
+# Expected: Session created with status=WAITING, externalGameId=null
+# After RabbitMQ round-trip: status=IN_PROGRESS, externalGameId=<uuid>
+POST {{baseUrl}}/api/sessions
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "lobbyId": "{{lobbyId}}",
+  "gameId": "{{gameId}}",
+  "participants": ["{{player1Id}}"],
+  "mode": "pvai",
+  "playerSymbol": "X",
+  "aiDifficulty": "intermediate"
+}
+
+> {%
+    client.global.set("sessionId", response.body.id);
+    client.log("Session ID: " + response.body.id);
+    client.log("Session Status: " + response.body.status);
+    client.log("External Game ID: " + response.body.externalGameId);
+
+    // Verify initial status is WAITING
+    if (response.body.status === "WAITING") {
+        client.log("✓ Session created with WAITING status (as expected for async flow)");
+    } else if (response.body.status === "IN_PROGRESS") {
+        client.log("✓ Session already IN_PROGRESS (RabbitMQ response was fast)");
+    } else {
+        client.log("✗ Unexpected status: " + response.body.status);
+    }
+%}
+
+###
+
+### Step 7: Poll session status (wait for WAITING → IN_PROGRESS)
+# Run this request multiple times until status becomes IN_PROGRESS
+# RabbitMQ round-trip typically takes < 1 second
+GET {{baseUrl}}/api/sessions/{{sessionId}}
+Authorization: Bearer {{player1Token}}
+
+> {%
+    client.log("Session Status: " + response.body.status);
+    client.log("External Game ID: " + response.body.externalGameId);
+
+    if (response.body.status === "IN_PROGRESS" && response.body.externalGameId) {
+        client.log("✓ Session activated! Game is ready to play.");
+        client.global.set("externalGameId", response.body.externalGameId);
+    } else if (response.body.status === "WAITING") {
+        client.log("⏳ Still waiting for TicTacToe service response...");
+        client.log("   Run this request again in a moment");
+    }
+%}
+
+###
+
+### ===== ASYNC MOVE TEST =====
+
+### Step 8: Make a move (ASYNC - returns accepted)
+# Expected: Returns accepted=true, pending=true (no immediate game state)
+# Game state is updated asynchronously via RabbitMQ response
+POST {{baseUrl}}/api/sessions/{{sessionId}}/moves?playerId={{player1Id}}
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "row": 1,
+  "col": 3
+}
+
+> {%
+    client.log("Move Success: " + response.body.success);
+    client.log("Move Pending: " + response.body.pending);
+
+    if (response.body.success && response.body.pending) {
+        client.log("✓ Move accepted and sent to TicTacToe service via RabbitMQ");
+    } else if (response.body.success && !response.body.pending) {
+        client.log("✓ Move completed (sync fallback or cached response)");
+    } else {
+        client.log("✗ Move failed: " + response.body.failureReason);
+    }
+%}
+
+###
+
+### Step 9: Get game state (poll for updated board)
+# After move is processed by TicTacToe, board will show the move
+GET {{baseUrl}}/api/sessions/{{sessionId}}/state
+Authorization: Bearer {{player1Token}}
+
+> {%
+    client.log("Game Status: " + response.body.gameStatus);
+    client.log("Current Turn: " + response.body.currentTurn);
+    client.log("Board: " + JSON.stringify(response.body.board));
+%}
+
+###
+
+### Step 10: Make second move (center)
+POST {{baseUrl}}/api/sessions/{{sessionId}}/moves?playerId={{player1Id}}
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "row": 3,
+  "col": 1
+}
+
+###
+
+### Step 11: Get updated game state
+GET {{baseUrl}}/api/sessions/{{sessionId}}/state
+Authorization: Bearer {{player1Token}}
+
+###
+
+### ===== VERIFICATION QUERIES =====
+
+### Check RabbitMQ queues (run from terminal)
+# docker exec bandit-backend-app_rabbitmq-1 rabbitmqctl list_queues name messages consumers
+
+### Check backend logs for event publishing
+# docker logs bandit-springboot --tail 50 | grep -E "Publishing|Received|Session"
+
+### Get session details
+GET {{baseUrl}}/api/sessions/{{sessionId}}
+Authorization: Bearer {{player1Token}}
+
+###
+
+### ===== EDGE CASE TESTS =====
+
+### Test: Move before session is active (should fail)
+# First create a new session and immediately try to make a move
+# before TicTacToe responds
+
+### Create new session
+POST {{baseUrl}}/api/sessions
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "lobbyId": "{{lobbyId}}",
+  "gameId": "{{gameId}}",
+  "participants": ["{{player1Id}}"],
+  "mode": "pvai",
+  "playerSymbol": "X",
+  "aiDifficulty": "easy"
+}
+
+> {%
+    client.global.set("pendingSessionId", response.body.id);
+%}
+
+###
+
+### Immediately try to make a move (should fail with "Game is still initializing")
+POST {{baseUrl}}/api/sessions/{{pendingSessionId}}/moves?playerId={{player1Id}}
+Content-Type: application/json
+Authorization: Bearer {{player1Token}}
+
+{
+  "row": 0,
+  "col": 0
+}
+
+> {%
+    if (!response.body.success && response.body.failureReason.includes("initializing")) {
+        client.log("✓ Correctly rejected move on pending session");
+    } else if (response.body.success) {
+        client.log("Session was activated very quickly (RabbitMQ fast response)");
+    }
+%}
+
+###

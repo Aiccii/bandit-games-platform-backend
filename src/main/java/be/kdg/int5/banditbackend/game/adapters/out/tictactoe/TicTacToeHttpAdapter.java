@@ -15,8 +15,8 @@ import java.util.UUID;
 
 /**
  * HTTP client adapter for TicTacToe service
- * This is a fallback adapter, the primary adapter uses RabbitMQ
- * Can be used for health checks or when RabbitMQ is not available
+ * Used for direct queries (getGameState) and health checks
+ * Main game operations (create, move) use RabbitMQ via events
  */
 @Component("tictactoeHttpAdapter")
 @Slf4j

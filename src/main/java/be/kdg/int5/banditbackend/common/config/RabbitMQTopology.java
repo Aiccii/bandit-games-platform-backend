@@ -70,11 +70,27 @@ public class RabbitMQTopology {
     }
 
     @Bean
-    Binding bindCreateGameToTictactoeExchange() {
+    Binding bindCreateGameCommand() {
         return BindingBuilder
                 .bind(tictactoeCommandsQueue())
                 .to(tictactoeExchange())
-                .with("tictactoe.game.*");
+                .with(TICTACTOE_CREATE_GAME_KEY);
+    }
+
+    @Bean
+    Binding bindMakeMoveCommand() {
+        return BindingBuilder
+                .bind(tictactoeCommandsQueue())
+                .to(tictactoeExchange())
+                .with(TICTACTOE_MAKE_MOVE_KEY);
+    }
+
+    @Bean
+    Binding bindGetStateCommand() {
+        return BindingBuilder
+                .bind(tictactoeCommandsQueue())
+                .to(tictactoeExchange())
+                .with(TICTACTOE_GET_STATE_KEY);
     }
 
     @Bean
