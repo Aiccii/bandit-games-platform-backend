@@ -1,5 +1,7 @@
 package be.kdg.int5.banditbackend.game.adapters.in.request.session;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -10,6 +12,6 @@ public record CreateSessionRequest(
         String mode,
         String playerSymbol,
         String aiDifficulty,
-        boolean adaptiveDifficulty
+        @JsonProperty("adaptive_difficulty") boolean adaptiveDifficulty
 ) {
 }
