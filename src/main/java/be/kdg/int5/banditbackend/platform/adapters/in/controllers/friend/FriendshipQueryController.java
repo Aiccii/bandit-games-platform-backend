@@ -1,18 +1,15 @@
 package be.kdg.int5.banditbackend.platform.adapters.in.controllers.friend;
 
 import be.kdg.int5.banditbackend.platform.adapters.in.response.friend.FriendshipResponseDto;
-import be.kdg.int5.banditbackend.platform.adapters.out.friend.FriendshipJpaEntity;
-import be.kdg.int5.banditbackend.platform.adapters.out.friend.FriendshipMapper;
 import be.kdg.int5.banditbackend.platform.adapters.out.user.UserNotFoundException;
 import be.kdg.int5.banditbackend.platform.domain.friend.Friendship;
 import be.kdg.int5.banditbackend.platform.domain.user.User;
-import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import be.kdg.int5.banditbackend.platform.port.in.friend.read.LoadFriendshipsForUserCommand;
 import be.kdg.int5.banditbackend.platform.port.in.friend.read.LoadFriendshipsForUserUseCase;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByIdCommand;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByIdUseCase;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKeyCloakIdCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKeycloakIdUseCase;
-import be.kdg.int5.banditbackend.platform.port.out.friend.LoadFriendshipPort;
-import be.kdg.int5.banditbackend.platform.port.out.user.LoadUserPort;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,12 +29,12 @@ public class FriendshipQueryController {
 
     private final LoadFriendshipsForUserUseCase loadFriendshipsForUserUseCase;
     private final LoadUserByKeycloakIdUseCase loadUserByKeycloakIdUseCase;
-    private final FriendshipMapper friendshipMapper;
+    private final LoadUserByIdUseCase loadUserByIdUseCase;
 
-    public FriendshipQueryController(LoadFriendshipsForUserUseCase loadFriendshipsForUserUseCase, LoadUserByKeycloakIdUseCase loadUserByKeycloakIdUseCase, FriendshipMapper friendshipMapper) {
+    public FriendshipQueryController(LoadFriendshipsForUserUseCase loadFriendshipsForUserUseCase, LoadUserByKeycloakIdUseCase loadUserByKeycloakIdUseCase, LoadUserByIdUseCase loadUserByIdUseCase) {
         this.loadFriendshipsForUserUseCase = loadFriendshipsForUserUseCase;
         this.loadUserByKeycloakIdUseCase = loadUserByKeycloakIdUseCase;
-        this.friendshipMapper = friendshipMapper;
+        this.loadUserByIdUseCase = loadUserByIdUseCase;
     }
 
     @Operation(
@@ -55,9 +52,15 @@ public class FriendshipQueryController {
 
         List<Friendship> friendships = loadFriendshipsForUserUseCase.loadFriendshipsByUserId(new LoadFriendshipsForUserCommand(user.getId()));
 
-        return ResponseEntity.ok(
-                friendships.stream().map(FriendshipResponseDto::fromDomain).toList()
-        );
+        List<FriendshipResponseDto> response = friendships.stream()
+                .map(friendship -> {
+                    User friend = loadUserByIdUseCase.loadUserById(
+                            new LoadUserByIdCommand(friendship.getFriendId())).orElse(null);
+                    return FriendshipResponseDto.fromDomainWithFriend(friendship, friend);
+                })
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 
 
