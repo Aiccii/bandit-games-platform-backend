@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -60,6 +61,19 @@ public class GameAchievementJpaAdapter implements CreateGameAchievementPort, Del
         return gameAchievementJpaRepository.findById(achievementId.uuid())
                 .map(gameAchievementMapper::toDomainEntity)
                 .orElseThrow(() -> new NoSuchElementException("Game achievement not found: " + achievementId.uuid()));
+    }
+
+    /**
+     * this method finds an achievement by game id and achievement name
+     *
+     * @param gameId the id of the game
+     * @param name the name of the achievement (e.g., "FIRST_BLOOD")
+     * @return an optional game achievement
+     */
+    @Override
+    public Optional<GameAchievement> findByGameIdAndName(GameId gameId, String name) {
+        return gameAchievementJpaRepository.findByGameIdAndName(gameId.uuid(), name)
+                .map(gameAchievementMapper::toDomainEntity);
     }
 
 }

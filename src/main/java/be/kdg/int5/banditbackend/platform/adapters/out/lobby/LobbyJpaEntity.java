@@ -1,6 +1,7 @@
 package be.kdg.int5.banditbackend.platform.adapters.out.lobby;
 
 import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyStatus;
+import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyVisibility;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -38,11 +39,15 @@ public class LobbyJpaEntity {
 
     private LocalDateTime createdAt;
 
+    @Enumerated(EnumType.STRING)
+    private LobbyVisibility visibility;
+
     public LobbyJpaEntity() {
     }
 
     public LobbyJpaEntity(UUID id, UUID gameId, UUID createdBy, List<UUID> participants,
-                          LobbyStatus status, int maxPlayers, int minPlayers, LocalDateTime createdAt) {
+                          LobbyStatus status, int maxPlayers, int minPlayers, LocalDateTime createdAt,
+                          LobbyVisibility visibility) {
         this.id = id;
         this.gameId = gameId;
         this.createdBy = createdBy;
@@ -51,5 +56,6 @@ public class LobbyJpaEntity {
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
         this.createdAt = createdAt;
+        this.visibility = visibility;
     }
 }

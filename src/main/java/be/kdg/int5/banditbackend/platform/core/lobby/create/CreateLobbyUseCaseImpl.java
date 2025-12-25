@@ -4,6 +4,7 @@ import be.kdg.int5.banditbackend.platform.domain.game.Game;
 import be.kdg.int5.banditbackend.platform.domain.lobby.Lobby;
 import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyId;
 import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyStatus;
+import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyVisibility;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.create.CreateLobbyCommand;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.create.CreateLobbyUseCase;
 import be.kdg.int5.banditbackend.platform.port.out.game.LoadGamePort;
@@ -32,12 +33,13 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
     /**
      * Creates a new lobby for a specific game with the user as the creator and first participant
      *
-     * @param command contains the game id and user id
+     * @param command contains the game id, user id, visibility, and isPvAI flag
      * @return the created lobby
      */
     @Override
     public Lobby createLobby(CreateLobbyCommand command) {
-        log.debug("Creating lobby for game {} by user {}", command.gameId(), command.userId());
+        log.debug("Creating lobby for game {} by user {} (isPvAI: {}, visibility: {})",
+                command.gameId(), command.userId(), command.isPvAI(), command.visibility());
 
         // 1. Check if user already has an active lobby
         if (loadLobbyPort.findActiveByUserId(command.userId()).isPresent()) {
@@ -48,6 +50,24 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
         Game game = loadGamePort.loadGame(command.gameId())
                 .orElseThrow(() -> new IllegalArgumentException("Game not found: " + command.gameId()));
 
+        // 2. Determine visibility and max players based on game mode
+        LobbyVisibility visibility;
+        int maxPlayers;
+        int minPlayers;
+
+        if (command.isPvAI()) {
+            // AI_ONLY: single player, closed lobby
+            visibility = LobbyVisibility.AI_ONLY;
+            maxPlayers = 1;
+            minPlayers = 1;
+        } else {
+            // PvP: use provided visibility
+            visibility = command.visibility() != null ? command.visibility() : LobbyVisibility.PUBLIC;
+            maxPlayers = game.getNumberOfPlayers();
+            minPlayers = 2;
+        }
+
+        // 3. Create lobby with creator as first player
         // 3. Create lobby with creator as first player
         Lobby lobby = new Lobby(
                 LobbyId.create(),
@@ -55,16 +75,17 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
                 command.userId(),
                 List.of(command.userId()),  // Creator added as first player
                 LobbyStatus.WAITING,        // Initial state
-                game.getNumberOfPlayers(),  // Max players from game config
-                2,                          // Default min players
-                LocalDateTime.now()
+                maxPlayers,
+                minPlayers,
+                LocalDateTime.now(),
+                visibility
         );
 
-        // 3. Persist and return
+        // 4. Persist and return
         Lobby created = createLobbyPort.create(lobby);
 
-        log.info("Lobby {} created for game {} by user {}",
-                created.getId(), command.gameId(), command.userId());
+        log.info("Lobby {} created for game {} by user {} (visibility: {})",
+                created.getId(), command.gameId(), command.userId(), visibility);
 
         return created;
     }

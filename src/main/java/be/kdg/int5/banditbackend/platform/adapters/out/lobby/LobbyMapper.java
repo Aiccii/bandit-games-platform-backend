@@ -39,7 +39,8 @@ public class LobbyMapper {
                 lobby.getStatus(),
                 lobby.getMaxPlayers(),
                 lobby.getMinPlayers(),
-                lobby.getCreatedAt()
+                lobby.getCreatedAt(),
+                lobby.getVisibility()
         );
     }
 
@@ -66,7 +67,8 @@ public class LobbyMapper {
                 entity.getStatus(),
                 entity.getMaxPlayers(),
                 entity.getMinPlayers(),
-                entity.getCreatedAt()
+                entity.getCreatedAt(),
+                entity.getVisibility()
         );
     }
 
@@ -100,6 +102,9 @@ public class LobbyMapper {
         jpaEntity.setMinPlayers(lobby.getMinPlayers());
         if (lobby.getCreatedAt() != null) {
             jpaEntity.setCreatedAt(lobby.getCreatedAt());
+        }
+        if (lobby.getVisibility() != null) {
+            jpaEntity.setVisibility(lobby.getVisibility());
         }
     }
 }

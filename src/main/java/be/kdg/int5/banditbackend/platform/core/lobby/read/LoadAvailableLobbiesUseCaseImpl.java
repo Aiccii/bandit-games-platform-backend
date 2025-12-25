@@ -20,18 +20,21 @@ public class LoadAvailableLobbiesUseCaseImpl implements LoadAvailableLobbiesUseC
     }
 
     /**
-     * Loads all available (WAITING) lobbies for a specific game
+     * Loads all available (WAITING) PUBLIC lobbies for a specific game.
+     * Private and AI_ONLY lobbies are excluded from the list.
      *
      * @param command contains the game id
-     * @return a list of available lobbies
+     * @return a list of available public lobbies
      */
     @Override
     public List<Lobby> loadAvailableLobbies(LoadAvailableLobbiesCommand command) {
-        log.debug("Loading available lobbies for game {}", command.gameId());
+        log.debug("Loading available public lobbies for game {}", command.gameId());
 
-        List<Lobby> lobbies = loadLobbyPort.findAvailableByGameId(command.gameId());
+        List<Lobby> lobbies = loadLobbyPort.findAvailableByGameId(command.gameId()).stream()
+                .filter(Lobby::isPublic)
+                .toList();
 
-        log.debug("Found {} available lobbies for game {}", lobbies.size(), command.gameId());
+        log.debug("Found {} available public lobbies for game {}", lobbies.size(), command.gameId());
 
         return lobbies;
     }

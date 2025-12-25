@@ -43,25 +43,35 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
 
         Lobby lobby = lobbyOpt.get();
 
-        // 2. Check if lobby is full
+        // 2. Check lobby visibility - only PUBLIC lobbies can be joined directly
+        if (lobby.isPrivate()) {
+            log.debug("Lobby {} is private and requires an invitation", command.lobbyId());
+            return JoinLobbyResult.failure("This lobby is private and requires an invitation");
+        }
+        if (lobby.isAiOnly()) {
+            log.debug("Lobby {} is AI-only and cannot be joined", command.lobbyId());
+            return JoinLobbyResult.failure("This lobby is for single-player AI mode only");
+        }
+
+        // 3. Check if lobby is full
         if (lobby.isFull()) {
             log.debug("Lobby {} is full", command.lobbyId());
             return JoinLobbyResult.failure("Lobby is full");
         }
 
-        // 3. Check if lobby is joinable (WAITING state and not full)
+        // 4. Check if lobby is joinable (WAITING state, not full, PUBLIC)
         if (!lobby.isJoinable()) {
             log.debug("Lobby {} is not joinable (status: {})", command.lobbyId(), lobby.getStatus());
             return JoinLobbyResult.failure("Lobby is not accepting players");
         }
 
-        // 4. Check if user is already in this lobby
+        // 5. Check if user is already in this lobby
         if (lobby.hasPlayer(command.userId())) {
             log.debug("User {} is already in lobby {}", command.userId(), command.lobbyId());
             return JoinLobbyResult.failure("Already in this lobby");
         }
 
-        // 5. Check if user is already in another active lobby
+        // 6. Check if user is already in another active lobby
         Optional<Lobby> existingLobby = loadLobbyPort.findActiveByUserId(command.userId());
         if (existingLobby.isPresent()) {
             log.debug("User {} is already in another active lobby {}",
@@ -69,10 +79,10 @@ public class JoinLobbyUseCaseImpl implements JoinLobbyUseCase {
             return JoinLobbyResult.failure("Already in another active lobby");
         }
 
-        // 6. Add player to lobby
+        // 7. Add player to lobby
         lobby.addPlayer(command.userId());
 
-        // 7. Persist updated lobby
+        // 8. Persist updated lobby
         Lobby updatedLobby = updateLobbyPort.update(lobby);
 
         log.info("User {} joined lobby {}", command.userId(), command.lobbyId());

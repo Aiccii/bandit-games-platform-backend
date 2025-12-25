@@ -31,8 +31,10 @@ public class Lobby {
 
     private LocalDateTime createdAt;
 
+    private LobbyVisibility visibility;
 
-    public Lobby(LobbyId id, GameId gameId, UserId createdBy, List<UserId> participants, LobbyStatus status, int maxPlayers, int minPlayers, LocalDateTime createdAt) {
+
+    public Lobby(LobbyId id, GameId gameId, UserId createdBy, List<UserId> participants, LobbyStatus status, int maxPlayers, int minPlayers, LocalDateTime createdAt, LobbyVisibility visibility) {
         this.id = id;
         this.gameId = gameId;
         this.createdBy = createdBy;
@@ -41,10 +43,11 @@ public class Lobby {
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
         this.createdAt = createdAt;
+        this.visibility = visibility != null ? visibility : LobbyVisibility.PUBLIC;
     }
 
 
-    public Lobby(GameId gameId, UserId createdBy, List<UserId> participants, LobbyStatus status, int maxPlayers, int minPlayers, LocalDateTime createdAt) {
+    public Lobby(GameId gameId, UserId createdBy, List<UserId> participants, LobbyStatus status, int maxPlayers, int minPlayers, LocalDateTime createdAt, LobbyVisibility visibility) {
         this.gameId = gameId;
         this.createdBy = createdBy;
         this.participants = participants != null ? new ArrayList<>(participants) : new ArrayList<>();
@@ -52,6 +55,7 @@ public class Lobby {
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
         this.createdAt = createdAt;
+        this.visibility = visibility != null ? visibility : LobbyVisibility.PUBLIC;
     }
 
     public boolean isFull() {
@@ -63,7 +67,23 @@ public class Lobby {
     }
 
     public boolean isJoinable() {
-        return status == LobbyStatus.WAITING && !isFull();
+        return status == LobbyStatus.WAITING && !isFull() && visibility == LobbyVisibility.PUBLIC;
+    }
+
+    public boolean isJoinableByInvitation() {
+        return status == LobbyStatus.WAITING && !isFull() && visibility != LobbyVisibility.AI_ONLY;
+    }
+
+    public boolean isPublic() {
+        return visibility == LobbyVisibility.PUBLIC;
+    }
+
+    public boolean isPrivate() {
+        return visibility == LobbyVisibility.PRIVATE;
+    }
+
+    public boolean isAiOnly() {
+        return visibility == LobbyVisibility.AI_ONLY;
     }
 
     public boolean canLeave() {

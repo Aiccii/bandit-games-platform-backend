@@ -5,6 +5,7 @@ import be.kdg.int5.banditbackend.platform.adapters.in.response.lobby.LobbyRespon
 import be.kdg.int5.banditbackend.platform.domain.game.GameId;
 import be.kdg.int5.banditbackend.platform.domain.lobby.Lobby;
 import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyId;
+import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyVisibility;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.create.CreateLobbyCommand;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.create.CreateLobbyUseCase;
@@ -57,7 +58,10 @@ public class LobbyCommandController {
 
     @Operation(
             summary = "Create a new lobby",
-            description = "Creates a new lobby for a specific game with the user as the creator. User can only have one active lobby at a time."
+            description = "Creates a new lobby for a specific game with the user as the creator. " +
+                    "Set isPvAI=true for single-player vs AI mode (creates AI_ONLY lobby). " +
+                    "For PvP lobbies, visibility can be PUBLIC (default) or PRIVATE (invite-only). " +
+                    "User can only have one active lobby at a time."
     )
     @ApiResponse(responseCode = "201", description = "Lobby created successfully")
     @ApiResponse(responseCode = "409", description = "User already has an active lobby")
@@ -66,11 +70,30 @@ public class LobbyCommandController {
             @PathVariable UUID userId,
             @RequestBody CreateLobbyRequest request) {
 
-        log.info("User {} creating lobby for game {}", userId, request.gameId());
+        log.info("User {} creating lobby for game {} (visibility: {}, isPvAI: {})",
+                userId, request.gameId(), request.visibility(), request.isPvAI());
+
+        // Parse visibility from string (defaults to PUBLIC if not provided or invalid)
+        LobbyVisibility visibility = LobbyVisibility.PUBLIC;
+        if (request.visibility() != null) {
+            try {
+                visibility = LobbyVisibility.valueOf(request.visibility().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                log.warn("Invalid visibility '{}', defaulting to PUBLIC", request.visibility());
+            }
+        }
+
+        // Default isPvAI to false if not provided
+        boolean isPvAI = request.isPvAI() != null && request.isPvAI();
 
         try {
             Lobby lobby = createLobbyUseCase.createLobby(
-                    new CreateLobbyCommand(new GameId(request.gameId()), new UserId(userId))
+                    new CreateLobbyCommand(
+                            new GameId(request.gameId()),
+                            new UserId(userId),
+                            visibility,
+                            isPvAI
+                    )
             );
 
             return ResponseEntity.status(HttpStatus.CREATED)

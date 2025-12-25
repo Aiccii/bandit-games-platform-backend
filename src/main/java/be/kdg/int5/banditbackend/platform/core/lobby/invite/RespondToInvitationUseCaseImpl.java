@@ -4,9 +4,9 @@ import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyInvitation;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.invite.RespondToInvitationCommand;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.invite.RespondToInvitationResult;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.invite.RespondToInvitationUseCase;
-import be.kdg.int5.banditbackend.platform.port.in.lobby.join.JoinLobbyCommand;
+import be.kdg.int5.banditbackend.platform.port.in.lobby.join.JoinByInvitationCommand;
+import be.kdg.int5.banditbackend.platform.port.in.lobby.join.JoinByInvitationUseCase;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.join.JoinLobbyResult;
-import be.kdg.int5.banditbackend.platform.port.in.lobby.join.JoinLobbyUseCase;
 import be.kdg.int5.banditbackend.platform.port.out.lobby.LoadLobbyInvitationPort;
 import be.kdg.int5.banditbackend.platform.port.out.lobby.UpdateLobbyInvitationPort;
 import lombok.extern.slf4j.Slf4j;
@@ -21,15 +21,15 @@ public class RespondToInvitationUseCaseImpl implements RespondToInvitationUseCas
 
     private final LoadLobbyInvitationPort loadLobbyInvitationPort;
     private final UpdateLobbyInvitationPort updateLobbyInvitationPort;
-    private final JoinLobbyUseCase joinLobbyUseCase;
+    private final JoinByInvitationUseCase joinByInvitationUseCase;
 
     public RespondToInvitationUseCaseImpl(
             LoadLobbyInvitationPort loadLobbyInvitationPort,
             UpdateLobbyInvitationPort updateLobbyInvitationPort,
-            JoinLobbyUseCase joinLobbyUseCase) {
+            JoinByInvitationUseCase joinByInvitationUseCase) {
         this.loadLobbyInvitationPort = loadLobbyInvitationPort;
         this.updateLobbyInvitationPort = updateLobbyInvitationPort;
-        this.joinLobbyUseCase = joinLobbyUseCase;
+        this.joinByInvitationUseCase = joinByInvitationUseCase;
     }
 
     @Override
@@ -72,9 +72,13 @@ public class RespondToInvitationUseCaseImpl implements RespondToInvitationUseCas
             return RespondToInvitationResult.declined();
         }
 
-        // 5 Handle accept, try to join the lobby
-        JoinLobbyResult joinResult = joinLobbyUseCase.joinLobby(
-                new JoinLobbyCommand(invitation.getLobbyId(), command.responderId())
+        // 5 Handle accept, try to join the lobby via invitation
+        JoinLobbyResult joinResult = joinByInvitationUseCase.joinByInvitation(
+                new JoinByInvitationCommand(
+                        invitation.getLobbyId(),
+                        command.responderId(),
+                        invitation.getId()
+                )
         );
 
         if (!joinResult.success()) {

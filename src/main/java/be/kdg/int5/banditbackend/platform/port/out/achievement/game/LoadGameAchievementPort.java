@@ -5,6 +5,7 @@ import be.kdg.int5.banditbackend.platform.domain.achievements.GameAchievement;
 import be.kdg.int5.banditbackend.platform.domain.game.GameId;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface LoadGameAchievementPort {
 
@@ -21,5 +22,13 @@ public interface LoadGameAchievementPort {
      * @return a game achievement entity
      */
     GameAchievement loadGameAchievementById(AchievementId achievementId);
+
+    /**
+     * this method finds an achievement by game id and achievement name
+     * @param gameId the id of the game
+     * @param name the name of the achievement (e.g., "FIRST_BLOOD")
+     * @return an optional game achievement
+     */
+    Optional<GameAchievement> findByGameIdAndName(GameId gameId, String name);
 
 }
