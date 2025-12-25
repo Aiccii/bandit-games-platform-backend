@@ -1,8 +1,6 @@
 package be.kdg.int5.banditbackend.platform.adapters.in.controllers.friend;
 
-import be.kdg.int5.banditbackend.platform.adapters.in.request.friend.AcceptFriendRequestRequest;
 import be.kdg.int5.banditbackend.platform.adapters.in.request.friend.CreateFriendRequestRequest;
-import be.kdg.int5.banditbackend.platform.adapters.in.request.friend.RejectFriendRequestRequest;
 import be.kdg.int5.banditbackend.platform.adapters.in.response.friend.FriendRequestResponseDto;
 import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequest;
 import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequestId;
@@ -21,10 +19,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
 
 import java.time.LocalDateTime;
 
@@ -84,12 +85,12 @@ public class FriendRequestCommandController {
             @ApiResponse(responseCode = "202", description = "Friend request rejected successfully"),
             @ApiResponse(responseCode = "400", description = "Invalid friend request data provided")
     })
-    @PutMapping("/reject-friend-request")
-    public ResponseEntity<Void> rejectFriendRequest(@RequestBody RejectFriendRequestRequest request) {
-        log.info("Rejecting friend request: {}", request.friendRequestId());
+    @PutMapping("/reject-friend-request/{id}")
+    public ResponseEntity<Void> rejectFriendRequest(@PathVariable UUID id) {
+        log.info("Rejecting friend request: {}", id);
 
         rejectFriendRequestUseCase.reject(
-                new RejectFriendRequestCommand(new FriendRequestId(request.friendRequestId()))
+                new RejectFriendRequestCommand(new FriendRequestId(id))
         );
 
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
@@ -104,12 +105,12 @@ public class FriendRequestCommandController {
             @ApiResponse(responseCode = "202", description = "Friend request accepted successfully"),
             @ApiResponse(responseCode = "400", description = "Invalid friend request data provided")
     })
-    @PutMapping("/accept-friend-request")
-    public ResponseEntity<Void> acceptFriendRequest(@RequestBody AcceptFriendRequestRequest request) {
-        log.info("Accepting friend request: {}", request.friendRequestId());
+    @PutMapping("/accept-friend-request/{id}")
+    public ResponseEntity<Void> acceptFriendRequest(@PathVariable UUID id) {
+        log.info("Accepting friend request: {}", id);
 
         acceptFriendRequestUseCase.accept(
-                new AcceptFriendRequestCommand(new FriendRequestId(request.friendRequestId()))
+                new AcceptFriendRequestCommand(new FriendRequestId(id))
         );
 
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
