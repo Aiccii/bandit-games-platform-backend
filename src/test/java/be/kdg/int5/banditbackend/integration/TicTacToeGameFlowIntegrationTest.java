@@ -273,7 +273,7 @@ class TicTacToeGameFlowIntegrationTest {
     @Order(2)
     @DisplayName("Step 2: Create a lobby for TicTacToe")
     void step2_createLobby() throws Exception {
-        CreateLobbyRequest request = new CreateLobbyRequest(testGameId);
+        CreateLobbyRequest request = new CreateLobbyRequest(testGameId, "PUBLIC", false);
 
         MvcResult result = mockMvc.perform(post("/users/{userId}/lobbies", testUserId)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -331,7 +331,8 @@ class TicTacToeGameFlowIntegrationTest {
                 List.of(testUserId, testUser2Id),
                 "pvp",
                 "X",
-                null
+                null,
+                false
         );
 
         MvcResult result = mockMvc.perform(post("/api/sessions")

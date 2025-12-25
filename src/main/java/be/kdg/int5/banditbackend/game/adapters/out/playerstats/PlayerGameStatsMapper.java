@@ -13,10 +13,18 @@ public class PlayerGameStatsMapper {
         }
         return new PlayerGameStats(
                 PlayerGameStatsId.of(entity.getPlayerId(), entity.getGameId()),
-                entity.getGamesPlayed(),
-                entity.getWins(),
-                entity.getLosses(),
-                entity.getDraws()
+                entity.getAiGamesPlayed(),
+                entity.getAiWins(),
+                entity.getAiLosses(),
+                entity.getAiDraws(),
+                entity.getMlGamesPlayed(),
+                entity.getMlWins(),
+                entity.getMlLosses(),
+                entity.getMlDraws(),
+                entity.getPvpGamesPlayed(),
+                entity.getPvpWins(),
+                entity.getPvpLosses(),
+                entity.getPvpDraws()
         );
     }
 
@@ -27,10 +35,18 @@ public class PlayerGameStatsMapper {
         return new PlayerGameStatsJpaEntity(
                 domain.getPlayerId(),
                 domain.getGameId(),
-                domain.getGamesPlayed(),
-                domain.getWins(),
-                domain.getLosses(),
-                domain.getDraws()
+                domain.getAiGamesPlayed(),
+                domain.getAiWins(),
+                domain.getAiLosses(),
+                domain.getAiDraws(),
+                domain.getMlGamesPlayed(),
+                domain.getMlWins(),
+                domain.getMlLosses(),
+                domain.getMlDraws(),
+                domain.getPvpGamesPlayed(),
+                domain.getPvpWins(),
+                domain.getPvpLosses(),
+                domain.getPvpDraws()
         );
     }
 }

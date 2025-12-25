@@ -14,12 +14,16 @@ public record CreateGameRequestedEvent(
         UUID sessionId,
         String mode,
         @JsonProperty("player_symbol") String playerSymbol,
-        @JsonProperty("ai_difficulty") String aiDifficulty
+        @JsonProperty("ai_difficulty") String aiDifficulty,
+        @JsonProperty("adaptive_difficulty") boolean adaptiveDifficulty,
+        @JsonProperty("player1_info") PlayerInfoEvent playerInfo
 ) implements TicTacToeEvent {
 
     public CreateGameRequestedEvent(String correlationId, UUID sessionId, String mode,
-                                    String playerSymbol, String aiDifficulty) {
-        this(LocalDateTime.now(), correlationId, sessionId, mode, playerSymbol, aiDifficulty);
+                                    String playerSymbol, String aiDifficulty,
+                                    boolean adaptiveDifficulty, PlayerInfoEvent playerInfo) {
+        this(LocalDateTime.now(), correlationId, sessionId, mode, playerSymbol, aiDifficulty,
+                adaptiveDifficulty, playerInfo);
     }
 
     @Override

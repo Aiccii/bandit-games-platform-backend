@@ -11,7 +11,8 @@ public record CreateSessionCommand(
         List<UUID> participants,
         String mode,
         String playerSymbol,
-        String aiDifficulty
+        String aiDifficulty,
+        boolean adaptiveDifficulty
 ) {
 
     public CreateSessionCommand {

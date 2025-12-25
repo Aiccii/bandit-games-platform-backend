@@ -83,6 +83,7 @@ public class TicTacToeResponseListener {
 
     private void recordGameResults(Session session, GameStateReceivedEvent event) {
         GameResult result = determinePlayerResult(event.playerSymbol(), event.winner(), event.gameStatus());
+        String gameMode = session.getGameMode(); // Use session's gameMode - more reliable than event
 
         for (UUID playerId : session.getParticipants()) {
             PlayerGameStats stats = loadPlayerGameStatsPort
@@ -90,13 +91,13 @@ public class TicTacToeResponseListener {
                     .orElse(new PlayerGameStats(playerId, session.getGameId()));
 
             switch (result) {
-                case WIN -> stats.recordWin();
-                case LOSS -> stats.recordLoss();
-                case DRAW -> stats.recordDraw();
+                case WIN -> stats.recordWin(gameMode);
+                case LOSS -> stats.recordLoss(gameMode);
+                case DRAW -> stats.recordDraw(gameMode);
             }
 
             savePlayerGameStatsPort.save(stats);
-            log.info("Recorded {} for player {} in game {}", result, playerId, session.getGameId());
+            log.info("Recorded {} for player {} in game {} (mode: {})", result, playerId, session.getGameId(), gameMode);
         }
     }
 

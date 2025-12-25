@@ -53,7 +53,8 @@ public class SessionCommandController {
                         request.participants(),
                         request.mode(),
                         request.playerSymbol(),
-                        request.aiDifficulty()
+                        request.aiDifficulty(),
+                        request.adaptiveDifficulty()
                 )
         );
 
