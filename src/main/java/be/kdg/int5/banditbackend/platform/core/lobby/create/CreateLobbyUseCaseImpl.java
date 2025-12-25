@@ -8,6 +8,7 @@ import be.kdg.int5.banditbackend.platform.port.in.lobby.create.CreateLobbyComman
 import be.kdg.int5.banditbackend.platform.port.in.lobby.create.CreateLobbyUseCase;
 import be.kdg.int5.banditbackend.platform.port.out.game.LoadGamePort;
 import be.kdg.int5.banditbackend.platform.port.out.lobby.CreateLobbyPort;
+import be.kdg.int5.banditbackend.platform.port.out.lobby.LoadLobbyPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -20,10 +21,12 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
 
     private final CreateLobbyPort createLobbyPort;
     private final LoadGamePort loadGamePort;
+    private final LoadLobbyPort loadLobbyPort;
 
-    public CreateLobbyUseCaseImpl(CreateLobbyPort createLobbyPort, LoadGamePort loadGamePort) {
+    public CreateLobbyUseCaseImpl(CreateLobbyPort createLobbyPort, LoadGamePort loadGamePort, LoadLobbyPort loadLobbyPort) {
         this.createLobbyPort = createLobbyPort;
         this.loadGamePort = loadGamePort;
+        this.loadLobbyPort = loadLobbyPort;
     }
 
     /**
@@ -36,11 +39,16 @@ public class CreateLobbyUseCaseImpl implements CreateLobbyUseCase {
     public Lobby createLobby(CreateLobbyCommand command) {
         log.debug("Creating lobby for game {} by user {}", command.gameId(), command.userId());
 
-        // 1. Load game to get max player capacity
+        // 1. Check if user already has an active lobby
+        if (loadLobbyPort.findActiveByUserId(command.userId()).isPresent()) {
+            throw new IllegalStateException("User already has an active lobby");
+        }
+
+        // 2. Load game to get max player capacity
         Game game = loadGamePort.loadGame(command.gameId())
                 .orElseThrow(() -> new IllegalArgumentException("Game not found: " + command.gameId()));
 
-        // 2. Create lobby with creator as first player
+        // 3. Create lobby with creator as first player
         Lobby lobby = new Lobby(
                 LobbyId.create(),
                 command.gameId(),

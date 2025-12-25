@@ -8,6 +8,9 @@ import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyId;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.create.CreateLobbyCommand;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.create.CreateLobbyUseCase;
+import be.kdg.int5.banditbackend.platform.port.in.lobby.delete.DeleteLobbyCommand;
+import be.kdg.int5.banditbackend.platform.port.in.lobby.delete.DeleteLobbyResult;
+import be.kdg.int5.banditbackend.platform.port.in.lobby.delete.DeleteLobbyUseCase;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.join.JoinLobbyCommand;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.join.JoinLobbyResult;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.join.JoinLobbyUseCase;
@@ -37,36 +40,44 @@ public class LobbyCommandController {
     private final JoinLobbyUseCase joinLobbyUseCase;
     private final LeaveLobbyUseCase leaveLobbyUseCase;
     private final StartGameUseCase startGameUseCase;
+    private final DeleteLobbyUseCase deleteLobbyUseCase;
 
     public LobbyCommandController(
             CreateLobbyUseCase createLobbyUseCase,
             JoinLobbyUseCase joinLobbyUseCase,
             LeaveLobbyUseCase leaveLobbyUseCase,
-            StartGameUseCase startGameUseCase) {
+            StartGameUseCase startGameUseCase,
+            DeleteLobbyUseCase deleteLobbyUseCase) {
         this.createLobbyUseCase = createLobbyUseCase;
         this.joinLobbyUseCase = joinLobbyUseCase;
         this.leaveLobbyUseCase = leaveLobbyUseCase;
         this.startGameUseCase = startGameUseCase;
+        this.deleteLobbyUseCase = deleteLobbyUseCase;
     }
 
     @Operation(
             summary = "Create a new lobby",
-            description = "Creates a new lobby for a specific game with the user as the creator"
+            description = "Creates a new lobby for a specific game with the user as the creator. User can only have one active lobby at a time."
     )
     @ApiResponse(responseCode = "201", description = "Lobby created successfully")
+    @ApiResponse(responseCode = "409", description = "User already has an active lobby")
     @PostMapping("/users/{userId}/lobbies")
-    public ResponseEntity<LobbyResponseDto> createLobby(
+    public ResponseEntity<?> createLobby(
             @PathVariable UUID userId,
             @RequestBody CreateLobbyRequest request) {
 
         log.info("User {} creating lobby for game {}", userId, request.gameId());
 
-        Lobby lobby = createLobbyUseCase.createLobby(
-                new CreateLobbyCommand(new GameId(request.gameId()), new UserId(userId))
-        );
+        try {
+            Lobby lobby = createLobbyUseCase.createLobby(
+                    new CreateLobbyCommand(new GameId(request.gameId()), new UserId(userId))
+            );
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(LobbyResponseDto.fromDomain(lobby));
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(LobbyResponseDto.fromDomain(lobby));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
     }
 
     @Operation(
@@ -154,6 +165,42 @@ public class LobbyCommandController {
         }
 
         return ResponseEntity.ok(StartGameResponseDto.fromDomain(result.lobby(), result.sessionId()));
+    }
+
+    @Operation(
+            summary = "Delete a lobby",
+            description = "Deletes a lobby. Only the lobby creator can delete a lobby that hasn't started yet."
+    )
+    @ApiResponse(responseCode = "204", description = "Lobby deleted successfully")
+    @ApiResponse(responseCode = "400", description = "Cannot delete lobby")
+    @ApiResponse(responseCode = "404", description = "Lobby not found")
+    @ApiResponse(responseCode = "409", description = "Cannot delete a lobby that has already started")
+    @DeleteMapping("/api/lobbies/{lobbyId}")
+    public ResponseEntity<?> deleteLobby(
+            @PathVariable UUID lobbyId,
+            @RequestParam UUID userId) {
+
+        log.info("User {} attempting to delete lobby {}", userId, lobbyId);
+
+        DeleteLobbyResult result = deleteLobbyUseCase.deleteLobby(
+                new DeleteLobbyCommand(LobbyId.of(lobbyId), new UserId(userId))
+        );
+
+        if (!result.successful()) {
+            String message = result.message();
+
+            if (message.equals("Lobby not found")) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(message);
+            }
+
+            if (message.equals("Cannot delete a lobby that has already started")) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(message);
+            }
+
+            return ResponseEntity.badRequest().body(message);
+        }
+
+        return ResponseEntity.noContent().build();
     }
 
 }

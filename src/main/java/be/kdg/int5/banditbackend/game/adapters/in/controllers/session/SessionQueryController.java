@@ -99,4 +99,23 @@ public class SessionQueryController {
         return ResponseEntity.status(503).body("TicTacToe service is unavailable");
     }
 
+    @Operation(
+            summary = "Check if user has an active session",
+            description = "Checks if the user is currently in an active game session (WAITING or IN_PROGRESS)"
+    )
+    @ApiResponse(responseCode = "200", description = "Returns the active session if found, or empty if no active session")
+    @GetMapping("/users/{userId}/active")
+    public ResponseEntity<?> getActiveSession(@PathVariable java.util.UUID userId) {
+
+        log.info("Checking active session for user {}", userId);
+
+        var session = loadSessionPort.findActiveByUserId(userId);
+
+        if (session.isEmpty()) {
+            return ResponseEntity.ok().build();
+        }
+
+        return ResponseEntity.ok(SessionResponseDto.fromDomain(session.get()));
+    }
+
 }

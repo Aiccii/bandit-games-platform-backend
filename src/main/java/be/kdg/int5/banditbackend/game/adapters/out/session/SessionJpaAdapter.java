@@ -89,4 +89,16 @@ public class SessionJpaAdapter implements CreateSessionPort, LoadSessionPort, Up
         return sessionMapper.toDomainEntity(saved);
     }
 
+    /**
+     * finds an active session (WAITING or IN_PROGRESS) where the user is a participant
+     *
+     * @param userId the user id
+     * @return an optional containing the active session if found
+     */
+    @Override
+    public Optional<Session> findActiveByUserId(UUID userId) {
+        return sessionJpaRepository.findActiveByParticipantId(userId)
+                .map(sessionMapper::toDomainEntity);
+    }
+
 }

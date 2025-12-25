@@ -14,4 +14,12 @@ public interface LoadSessionPort {
 
     Optional<Session> findByExternalGameId(UUID externalGameId);
 
+    /**
+     * Finds an active session (WAITING or IN_PROGRESS) where the user is a participant
+     *
+     * @param userId the user id
+     * @return an optional containing the active session if found
+     */
+    Optional<Session> findActiveByUserId(UUID userId);
+
 }
