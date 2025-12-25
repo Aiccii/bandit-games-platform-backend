@@ -1,0 +1,35 @@
+package be.kdg.int5.banditbackend.game.adapters.out.playerstats;
+
+import be.kdg.int5.banditbackend.game.domain.playerstats.PlayerGameStats;
+import be.kdg.int5.banditbackend.game.port.out.playerstats.LoadPlayerGameStatsPort;
+import be.kdg.int5.banditbackend.game.port.out.playerstats.SavePlayerGameStatsPort;
+import org.springframework.stereotype.Component;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@Component
+public class PlayerGameStatsJpaAdapter implements LoadPlayerGameStatsPort, SavePlayerGameStatsPort {
+
+    private final PlayerGameStatsJpaRepository repository;
+    private final PlayerGameStatsMapper mapper;
+
+    public PlayerGameStatsJpaAdapter(PlayerGameStatsJpaRepository repository,
+                                     PlayerGameStatsMapper mapper) {
+        this.repository = repository;
+        this.mapper = mapper;
+    }
+
+    @Override
+    public Optional<PlayerGameStats> findByPlayerIdAndGameId(UUID playerId, UUID gameId) {
+        return repository.findByPlayerIdAndGameId(playerId, gameId)
+                .map(mapper::toDomain);
+    }
+
+    @Override
+    public PlayerGameStats save(PlayerGameStats stats) {
+        PlayerGameStatsJpaEntity entity = mapper.toEntity(stats);
+        PlayerGameStatsJpaEntity saved = repository.save(entity);
+        return mapper.toDomain(saved);
+    }
+}
