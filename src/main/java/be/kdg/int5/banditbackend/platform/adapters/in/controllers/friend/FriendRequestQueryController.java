@@ -9,6 +9,8 @@ import be.kdg.int5.banditbackend.platform.port.in.friend.read.LoadReceivedPendin
 import be.kdg.int5.banditbackend.platform.port.in.friend.read.LoadReceivedPendingFriendRequestsUseCase;
 import be.kdg.int5.banditbackend.platform.port.in.friend.read.LoadSentPendingFriendRequestsCommand;
 import be.kdg.int5.banditbackend.platform.port.in.friend.read.LoadSentPendingFriendRequestsUseCase;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByIdCommand;
+import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByIdUseCase;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKeyCloakIdCommand;
 import be.kdg.int5.banditbackend.platform.port.in.user.read.single.LoadUserByKeycloakIdUseCase;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,11 +32,13 @@ public class FriendRequestQueryController {
 
 
     private final LoadUserByKeycloakIdUseCase loadUserByKeycloakIdUseCase;
+    private final LoadUserByIdUseCase loadUserByIdUseCase;
     private final LoadSentPendingFriendRequestsUseCase loadSentPendingFriendRequestsUseCase;
     private final LoadReceivedPendingFriendRequestsUseCase loadReceivedPendingFriendRequestsUseCase;
 
-    public FriendRequestQueryController(LoadUserByKeycloakIdUseCase loadUserByKeycloakIdUseCase, LoadSentPendingFriendRequestsUseCase loadSentPendingFriendRequestsUseCase, LoadReceivedPendingFriendRequestsUseCase loadReceivedPendingFriendRequestsUseCase) {
+    public FriendRequestQueryController(LoadUserByKeycloakIdUseCase loadUserByKeycloakIdUseCase, LoadUserByIdUseCase loadUserByIdUseCase, LoadSentPendingFriendRequestsUseCase loadSentPendingFriendRequestsUseCase, LoadReceivedPendingFriendRequestsUseCase loadReceivedPendingFriendRequestsUseCase) {
         this.loadUserByKeycloakIdUseCase = loadUserByKeycloakIdUseCase;
+        this.loadUserByIdUseCase = loadUserByIdUseCase;
         this.loadSentPendingFriendRequestsUseCase = loadSentPendingFriendRequestsUseCase;
         this.loadReceivedPendingFriendRequestsUseCase = loadReceivedPendingFriendRequestsUseCase;
     }
@@ -55,8 +59,15 @@ public class FriendRequestQueryController {
 
         List<FriendRequest> friendRequests = loadSentPendingFriendRequestsUseCase.loadSentPendingFriendRequests(new LoadSentPendingFriendRequestsCommand(user.getId()));
 
-        return ResponseEntity.ok(
-                friendRequests.stream().map(FriendRequestResponseDto::fromDomain).toList());
+        List<FriendRequestResponseDto> response = friendRequests.stream()
+                .map(request -> {
+                    User receiver = loadUserByIdUseCase.loadUserById(
+                            new LoadUserByIdCommand(request.getReceiverId())).orElse(null);
+                    return FriendRequestResponseDto.fromDomainWithUser(request, receiver);
+                })
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 
 
@@ -74,12 +85,17 @@ public class FriendRequestQueryController {
                 new LoadUserByKeyCloakIdCommand(keycloakId)).orElseThrow(
                 () -> new UserNotFoundException(keycloakId));
 
-
         List<FriendRequest> friendRequests = loadReceivedPendingFriendRequestsUseCase.loadReceivedPendingFriendRequests(new LoadReceivedPendingFriendRequestsCommand(user.getId()));
 
-        return ResponseEntity.ok(
-                friendRequests.stream().map(FriendRequestResponseDto::fromDomain).toList());
+        List<FriendRequestResponseDto> response = friendRequests.stream()
+                .map(request -> {
+                    User sender = loadUserByIdUseCase.loadUserById(
+                            new LoadUserByIdCommand(request.getSenderId())).orElse(null);
+                    return FriendRequestResponseDto.fromDomainWithUser(request, sender);
+                })
+                .toList();
 
+        return ResponseEntity.ok(response);
     }
 
 

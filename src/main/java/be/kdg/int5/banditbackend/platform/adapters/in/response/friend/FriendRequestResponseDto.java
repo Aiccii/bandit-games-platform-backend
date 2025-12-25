@@ -2,57 +2,34 @@ package be.kdg.int5.banditbackend.platform.adapters.in.response.friend;
 
 import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequest;
 import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequestStatus;
-import be.kdg.int5.banditbackend.platform.domain.friend.RequestType;
+import be.kdg.int5.banditbackend.platform.domain.user.User;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 public record FriendRequestResponseDto(
         UUID id,
-        UUID senderId,
-        UUID receiverId,
+        UUID otherUserId,
+        String otherUserUsername,
+        String otherUserFirstName,
+        String otherUserLastName,
         FriendRequestStatus status,
-        LocalDateTime requestedAt,
-        LocalDateTime respondedAt,
-        RequestType requestType
+        LocalDateTime requestedAt
 ) {
 
-    /**
-     * Converts a domain FriendRequest into this DTO
-     *
-     * @param friendRequest the domain entity
-     * @return a FriendRequestResponseDto
-     */
-    public static FriendRequestResponseDto fromDomain(FriendRequest friendRequest) {
+    public static FriendRequestResponseDto fromDomainWithUser(FriendRequest friendRequest, User otherUser) {
         if (friendRequest == null) {
             return null;
         }
 
         return new FriendRequestResponseDto(
                 friendRequest.getId() != null ? friendRequest.getId().id() : null,
-                friendRequest.getSenderId() != null ? friendRequest.getSenderId().uuid() : null,
-                friendRequest.getReceiverId() != null ? friendRequest.getReceiverId().uuid() : null,
+                otherUser != null ? otherUser.getId().uuid() : null,
+                otherUser != null ? otherUser.getUsername() : null,
+                otherUser != null ? otherUser.getGivenName() : null,
+                otherUser != null ? otherUser.getFamilyName() : null,
                 friendRequest.getStatus(),
-                friendRequest.getRequestedAt(),
-                friendRequest.getRespondedAt(),
-                friendRequest.getRequestType()
+                friendRequest.getRequestedAt()
         );
-    }
-
-    /**
-     * Converts a list of domain FriendRequests into a list of DTOs
-     *
-     * @param friendRequests the list of domain entities
-     * @return a list of FriendRequestResponseDto
-     */
-    public static List<FriendRequestResponseDto> fromDomain(List<FriendRequest> friendRequests) {
-        if (friendRequests == null) {
-            return List.of();
-        }
-
-        return friendRequests.stream()
-                .map(FriendRequestResponseDto::fromDomain)
-                .toList();
     }
 }
