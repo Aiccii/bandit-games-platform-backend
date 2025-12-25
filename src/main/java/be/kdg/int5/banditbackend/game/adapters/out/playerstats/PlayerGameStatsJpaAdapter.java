@@ -5,7 +5,7 @@ import be.kdg.int5.banditbackend.game.port.out.playerstats.LoadPlayerGameStatsPo
 import be.kdg.int5.banditbackend.game.port.out.playerstats.SavePlayerGameStatsPort;
 import org.springframework.stereotype.Component;
 
-import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 @Component
@@ -21,9 +21,19 @@ public class PlayerGameStatsJpaAdapter implements LoadPlayerGameStatsPort, SaveP
     }
 
     @Override
-    public Optional<PlayerGameStats> findByPlayerIdAndGameId(UUID playerId, UUID gameId) {
+    public List<PlayerGameStats> findByPlayerIdAndGameId(UUID playerId, UUID gameId) {
         return repository.findByPlayerIdAndGameId(playerId, gameId)
-                .map(mapper::toDomain);
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<PlayerGameStats> findByPlayerIdAndGameIdAndGameMode(UUID playerId, UUID gameId, String gameMode) {
+        return repository.findByPlayerIdAndGameIdAndGameMode(playerId, gameId, gameMode)
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 
     @Override

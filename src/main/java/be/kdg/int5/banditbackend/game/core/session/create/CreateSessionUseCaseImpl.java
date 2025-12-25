@@ -3,6 +3,7 @@ package be.kdg.int5.banditbackend.game.core.session.create;
 import be.kdg.int5.banditbackend.common.events.CreateGameRequestedEvent;
 import be.kdg.int5.banditbackend.common.events.PlayerInfoEvent;
 import be.kdg.int5.banditbackend.game.domain.playerstats.PlayerGameStats;
+import be.kdg.int5.banditbackend.game.domain.session.GameResult;
 import be.kdg.int5.banditbackend.game.domain.session.Session;
 import be.kdg.int5.banditbackend.game.domain.session.SessionId;
 import be.kdg.int5.banditbackend.game.domain.session.SessionStatus;
@@ -98,43 +99,21 @@ public class CreateSessionUseCaseImpl implements CreateSessionUseCase {
     }
 
     private PlayerInfoEvent buildPlayerInfo(UUID playerId, UUID gameId, String mode) {
-        // Load player stats
-        PlayerGameStats stats = loadPlayerGameStatsPort
-                .findByPlayerIdAndGameId(playerId, gameId)
-                .orElse(new PlayerGameStats(playerId, gameId));
+        // Load all game records for this player, game, and mode
+        String normalizedMode = mode != null ? mode.toLowerCase() : "pvp";
+        var gameRecords = loadPlayerGameStatsPort
+                .findByPlayerIdAndGameIdAndGameMode(playerId, gameId, normalizedMode);
 
         // Load username
         String username = loadUserPort.loadUserById(UserId.of(playerId))
                 .map(user -> user.getUsername())
                 .orElse("Unknown");
 
-        // Get stats based on game mode
-        int gamesPlayed;
-        int wins;
-        int losses;
-        int draws;
-
-        String normalizedMode = mode != null ? mode.toLowerCase() : "pvp";
-        switch (normalizedMode) {
-            case "pvai" -> {
-                gamesPlayed = stats.getAiGamesPlayed();
-                wins = stats.getAiWins();
-                losses = stats.getAiLosses();
-                draws = stats.getAiDraws();
-            }
-            case "pvml" -> {
-                gamesPlayed = stats.getMlGamesPlayed();
-                wins = stats.getMlWins();
-                losses = stats.getMlLosses();
-                draws = stats.getMlDraws();
-            }
-            default -> {
-                gamesPlayed = stats.getPvpGamesPlayed();
-                wins = stats.getPvpWins();
-                losses = stats.getPvpLosses();
-                draws = stats.getPvpDraws();
-            }
-        }
+        // Aggregate stats from individual game records
+        int gamesPlayed = gameRecords.size();
+        int wins = (int) gameRecords.stream().filter(r -> r.getResult() == GameResult.WIN).count();
+        int losses = (int) gameRecords.stream().filter(r -> r.getResult() == GameResult.LOSS).count();
+        int draws = (int) gameRecords.stream().filter(r -> r.getResult() == GameResult.DRAW).count();
 
         log.debug("Built player info for {} (mode: {}): played={}, wins={}, losses={}, draws={}",
                 username, mode, gamesPlayed, wins, losses, draws);

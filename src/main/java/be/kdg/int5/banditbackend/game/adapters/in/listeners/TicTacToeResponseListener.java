@@ -7,7 +7,6 @@ import be.kdg.int5.banditbackend.game.domain.session.GameResult;
 import be.kdg.int5.banditbackend.game.domain.session.Session;
 import be.kdg.int5.banditbackend.game.domain.session.SessionId;
 import be.kdg.int5.banditbackend.game.domain.session.SessionStatus;
-import be.kdg.int5.banditbackend.game.port.out.playerstats.LoadPlayerGameStatsPort;
 import be.kdg.int5.banditbackend.game.port.out.playerstats.SavePlayerGameStatsPort;
 import be.kdg.int5.banditbackend.game.port.out.session.LoadSessionPort;
 import be.kdg.int5.banditbackend.game.port.out.session.UpdateSessionPort;
@@ -25,16 +24,13 @@ public class TicTacToeResponseListener {
 
     private final LoadSessionPort loadSessionPort;
     private final UpdateSessionPort updateSessionPort;
-    private final LoadPlayerGameStatsPort loadPlayerGameStatsPort;
     private final SavePlayerGameStatsPort savePlayerGameStatsPort;
 
     public TicTacToeResponseListener(LoadSessionPort loadSessionPort,
                                      UpdateSessionPort updateSessionPort,
-                                     LoadPlayerGameStatsPort loadPlayerGameStatsPort,
                                      SavePlayerGameStatsPort savePlayerGameStatsPort) {
         this.loadSessionPort = loadSessionPort;
         this.updateSessionPort = updateSessionPort;
-        this.loadPlayerGameStatsPort = loadPlayerGameStatsPort;
         this.savePlayerGameStatsPort = savePlayerGameStatsPort;
     }
 
@@ -83,21 +79,21 @@ public class TicTacToeResponseListener {
 
     private void recordGameResults(Session session, GameStateReceivedEvent event) {
         GameResult result = determinePlayerResult(event.playerSymbol(), event.winner(), event.gameStatus());
-        String gameMode = session.getGameMode(); // Use session's gameMode - more reliable than event
+        String gameMode = session.getGameMode();
 
         for (UUID playerId : session.getParticipants()) {
-            PlayerGameStats stats = loadPlayerGameStatsPort
-                    .findByPlayerIdAndGameId(playerId, session.getGameId())
-                    .orElse(new PlayerGameStats(playerId, session.getGameId()));
+            // Create a new game record for this player
+            PlayerGameStats gameRecord = PlayerGameStats.create(
+                    playerId,
+                    session.getGameId(),
+                    session.getId().uuid(),
+                    gameMode,
+                    result
+            );
 
-            switch (result) {
-                case WIN -> stats.recordWin(gameMode);
-                case LOSS -> stats.recordLoss(gameMode);
-                case DRAW -> stats.recordDraw(gameMode);
-            }
-
-            savePlayerGameStatsPort.save(stats);
-            log.info("Recorded {} for player {} in game {} (mode: {})", result, playerId, session.getGameId(), gameMode);
+            savePlayerGameStatsPort.save(gameRecord);
+            log.info("Recorded {} for player {} in game {} (mode: {}, sessionId: {})",
+                    result, playerId, session.getGameId(), gameMode, session.getId().uuid());
         }
     }
 

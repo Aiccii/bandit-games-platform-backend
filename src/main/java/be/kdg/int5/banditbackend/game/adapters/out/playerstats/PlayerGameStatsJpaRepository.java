@@ -3,11 +3,13 @@ package be.kdg.int5.banditbackend.game.adapters.out.playerstats;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 @Repository
-public interface PlayerGameStatsJpaRepository extends JpaRepository<PlayerGameStatsJpaEntity, PlayerGameStatsJpaId> {
+public interface PlayerGameStatsJpaRepository extends JpaRepository<PlayerGameStatsJpaEntity, UUID> {
 
-    Optional<PlayerGameStatsJpaEntity> findByPlayerIdAndGameId(UUID playerId, UUID gameId);
+    List<PlayerGameStatsJpaEntity> findByPlayerIdAndGameId(UUID playerId, UUID gameId);
+
+    List<PlayerGameStatsJpaEntity> findByPlayerIdAndGameIdAndGameMode(UUID playerId, UUID gameId, String gameMode);
 }

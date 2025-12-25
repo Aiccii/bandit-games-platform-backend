@@ -1,85 +1,53 @@
 package be.kdg.int5.banditbackend.game.adapters.out.playerstats;
 
+import be.kdg.int5.banditbackend.game.domain.session.GameResult;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
 @Table(name = "player_game_stats", schema = "bandit_game")
-@IdClass(PlayerGameStatsJpaId.class)
 @Getter
 @Setter
 public class PlayerGameStatsJpaEntity {
 
     @Id
-    @Column(name = "player_id")
+    @Column(name = "id")
+    private UUID id;
+
+    @Column(name = "player_id", nullable = false)
     private UUID playerId;
 
-    @Id
-    @Column(name = "game_id")
+    @Column(name = "game_id", nullable = false)
     private UUID gameId;
 
-    // AI game stats
-    @Column(name = "ai_games_played")
-    private int aiGamesPlayed;
+    @Column(name = "session_id")
+    private UUID sessionId;
 
-    @Column(name = "ai_wins")
-    private int aiWins;
+    @Column(name = "game_mode", nullable = false)
+    private String gameMode;
 
-    @Column(name = "ai_losses")
-    private int aiLosses;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "result", nullable = false)
+    private GameResult result;
 
-    @Column(name = "ai_draws")
-    private int aiDraws;
-
-    // ML game stats
-    @Column(name = "ml_games_played")
-    private int mlGamesPlayed;
-
-    @Column(name = "ml_wins")
-    private int mlWins;
-
-    @Column(name = "ml_losses")
-    private int mlLosses;
-
-    @Column(name = "ml_draws")
-    private int mlDraws;
-
-    // PvP game stats
-    @Column(name = "pvp_games_played")
-    private int pvpGamesPlayed;
-
-    @Column(name = "pvp_wins")
-    private int pvpWins;
-
-    @Column(name = "pvp_losses")
-    private int pvpLosses;
-
-    @Column(name = "pvp_draws")
-    private int pvpDraws;
+    @Column(name = "played_at", nullable = false)
+    private LocalDateTime playedAt;
 
     public PlayerGameStatsJpaEntity() {
     }
 
-    public PlayerGameStatsJpaEntity(UUID playerId, UUID gameId,
-                                    int aiGamesPlayed, int aiWins, int aiLosses, int aiDraws,
-                                    int mlGamesPlayed, int mlWins, int mlLosses, int mlDraws,
-                                    int pvpGamesPlayed, int pvpWins, int pvpLosses, int pvpDraws) {
+    public PlayerGameStatsJpaEntity(UUID id, UUID playerId, UUID gameId, UUID sessionId,
+                                    String gameMode, GameResult result, LocalDateTime playedAt) {
+        this.id = id;
         this.playerId = playerId;
         this.gameId = gameId;
-        this.aiGamesPlayed = aiGamesPlayed;
-        this.aiWins = aiWins;
-        this.aiLosses = aiLosses;
-        this.aiDraws = aiDraws;
-        this.mlGamesPlayed = mlGamesPlayed;
-        this.mlWins = mlWins;
-        this.mlLosses = mlLosses;
-        this.mlDraws = mlDraws;
-        this.pvpGamesPlayed = pvpGamesPlayed;
-        this.pvpWins = pvpWins;
-        this.pvpLosses = pvpLosses;
-        this.pvpDraws = pvpDraws;
+        this.sessionId = sessionId;
+        this.gameMode = gameMode;
+        this.result = result;
+        this.playedAt = playedAt;
     }
 }
