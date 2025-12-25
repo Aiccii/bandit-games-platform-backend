@@ -1,10 +1,8 @@
 package be.kdg.int5.banditbackend.platform.core.friend.update;
 
-import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequest;
 import be.kdg.int5.banditbackend.platform.port.in.friend.update.RejectFriendRequestCommand;
 import be.kdg.int5.banditbackend.platform.port.in.friend.update.RejectFriendRequestUseCase;
-import be.kdg.int5.banditbackend.platform.port.out.friend.LoadFriendRequestPort;
-import be.kdg.int5.banditbackend.platform.port.out.friend.UpdateFriendRequestPort;
+import be.kdg.int5.banditbackend.platform.port.out.friend.DeleteFriendRequestPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -12,12 +10,10 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class RejectFriendRequestUseCaseImpl implements RejectFriendRequestUseCase {
 
-    private final LoadFriendRequestPort loadFriendRequestPort;
-    private final UpdateFriendRequestPort updateFriendRequestPort;
+    private final DeleteFriendRequestPort deleteFriendRequestPort;
 
-    public RejectFriendRequestUseCaseImpl(LoadFriendRequestPort loadFriendRequestPort, UpdateFriendRequestPort updateFriendRequestPort) {
-        this.loadFriendRequestPort = loadFriendRequestPort;
-        this.updateFriendRequestPort = updateFriendRequestPort;
+    public RejectFriendRequestUseCaseImpl(DeleteFriendRequestPort deleteFriendRequestPort) {
+        this.deleteFriendRequestPort = deleteFriendRequestPort;
     }
 
     /**
@@ -28,8 +24,6 @@ public class RejectFriendRequestUseCaseImpl implements RejectFriendRequestUseCas
     @Override
     public void reject(RejectFriendRequestCommand command) {
         log.info("Reject Friend Request {}", command.friendRequestId());
-        FriendRequest friendRequest = loadFriendRequestPort.findById(command.friendRequestId());
-        friendRequest.rejectFriendRequest();
-        updateFriendRequestPort.update(friendRequest);
+        deleteFriendRequestPort.delete(command.friendRequestId());
     }
 }

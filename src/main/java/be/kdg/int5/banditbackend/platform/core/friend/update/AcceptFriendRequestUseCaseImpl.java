@@ -5,8 +5,8 @@ import be.kdg.int5.banditbackend.platform.domain.friend.Friendship;
 import be.kdg.int5.banditbackend.platform.port.in.friend.update.AcceptFriendRequestCommand;
 import be.kdg.int5.banditbackend.platform.port.in.friend.update.AcceptFriendRequestUseCase;
 import be.kdg.int5.banditbackend.platform.port.out.friend.CreateFriendshipPort;
+import be.kdg.int5.banditbackend.platform.port.out.friend.DeleteFriendRequestPort;
 import be.kdg.int5.banditbackend.platform.port.out.friend.LoadFriendRequestPort;
-import be.kdg.int5.banditbackend.platform.port.out.friend.UpdateFriendRequestPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -17,12 +17,12 @@ import java.time.LocalDateTime;
 public class AcceptFriendRequestUseCaseImpl implements AcceptFriendRequestUseCase {
 
     private final LoadFriendRequestPort loadFriendRequestPort;
-    private final UpdateFriendRequestPort updateFriendRequestPort;
+    private final DeleteFriendRequestPort deleteFriendRequestPort;
     private final CreateFriendshipPort createFriendshipPort;
 
-    public AcceptFriendRequestUseCaseImpl(LoadFriendRequestPort loadFriendRequestPort, UpdateFriendRequestPort updateFriendRequestPort, CreateFriendshipPort createFriendshipPort) {
+    public AcceptFriendRequestUseCaseImpl(LoadFriendRequestPort loadFriendRequestPort, DeleteFriendRequestPort deleteFriendRequestPort, CreateFriendshipPort createFriendshipPort) {
         this.loadFriendRequestPort = loadFriendRequestPort;
-        this.updateFriendRequestPort = updateFriendRequestPort;
+        this.deleteFriendRequestPort = deleteFriendRequestPort;
         this.createFriendshipPort = createFriendshipPort;
     }
 
@@ -35,13 +35,12 @@ public class AcceptFriendRequestUseCaseImpl implements AcceptFriendRequestUseCas
     public void accept(AcceptFriendRequestCommand command) {
         log.info("Accept Friend Request {}", command.friendRequestId());
         FriendRequest friendRequest = loadFriendRequestPort.findById(command.friendRequestId());
-        friendRequest.acceptFriendRequest();
-        updateFriendRequestPort.update(friendRequest);
         LocalDateTime now = LocalDateTime.now();
         Friendship friendship = new Friendship(friendRequest.getSenderId(), friendRequest.getReceiverId(), now);
         Friendship friendship1 = new Friendship(friendRequest.getReceiverId(), friendRequest.getSenderId(), now);
         createFriendshipPort.create(friendship);
         createFriendshipPort.create(friendship1);
+        deleteFriendRequestPort.delete(command.friendRequestId());
     }
 
 }
