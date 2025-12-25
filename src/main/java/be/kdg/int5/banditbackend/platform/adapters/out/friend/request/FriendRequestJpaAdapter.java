@@ -141,7 +141,7 @@ public class FriendRequestJpaAdapter implements CreateFriendRequestPort, LoadFri
      */
     @Override
     public void delete(FriendRequestId friendRequestId) {
-
+        friendRequestJpaRepository.deleteById(friendRequestId.id());
     }
 
     /**

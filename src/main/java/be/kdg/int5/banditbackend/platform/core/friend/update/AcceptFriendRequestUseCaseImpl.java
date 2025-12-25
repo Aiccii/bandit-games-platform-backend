@@ -2,6 +2,7 @@ package be.kdg.int5.banditbackend.platform.core.friend.update;
 
 import be.kdg.int5.banditbackend.platform.domain.friend.FriendRequest;
 import be.kdg.int5.banditbackend.platform.domain.friend.Friendship;
+import be.kdg.int5.banditbackend.platform.domain.friend.FriendshipId;
 import be.kdg.int5.banditbackend.platform.port.in.friend.update.AcceptFriendRequestCommand;
 import be.kdg.int5.banditbackend.platform.port.in.friend.update.AcceptFriendRequestUseCase;
 import be.kdg.int5.banditbackend.platform.port.out.friend.CreateFriendshipPort;
@@ -36,8 +37,8 @@ public class AcceptFriendRequestUseCaseImpl implements AcceptFriendRequestUseCas
         log.info("Accept Friend Request {}", command.friendRequestId());
         FriendRequest friendRequest = loadFriendRequestPort.findById(command.friendRequestId());
         LocalDateTime now = LocalDateTime.now();
-        Friendship friendship = new Friendship(friendRequest.getSenderId(), friendRequest.getReceiverId(), now);
-        Friendship friendship1 = new Friendship(friendRequest.getReceiverId(), friendRequest.getSenderId(), now);
+        Friendship friendship = new Friendship(FriendshipId.create(), friendRequest.getSenderId(), friendRequest.getReceiverId(), now);
+        Friendship friendship1 = new Friendship(FriendshipId.create(), friendRequest.getReceiverId(), friendRequest.getSenderId(), now);
         createFriendshipPort.create(friendship);
         createFriendshipPort.create(friendship1);
         deleteFriendRequestPort.delete(command.friendRequestId());
