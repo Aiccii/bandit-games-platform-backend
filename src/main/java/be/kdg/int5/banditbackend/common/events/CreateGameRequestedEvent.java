@@ -1,6 +1,7 @@
 package be.kdg.int5.banditbackend.common.events;
 
 import be.kdg.int5.banditbackend.common.config.RabbitMQTopology;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.modulith.events.Externalized;
 
 import java.time.LocalDateTime;
@@ -12,8 +13,8 @@ public record CreateGameRequestedEvent(
         String correlationId,
         UUID sessionId,
         String mode,
-        String playerSymbol,
-        String aiDifficulty
+        @JsonProperty("player_symbol") String playerSymbol,
+        @JsonProperty("ai_difficulty") String aiDifficulty
 ) implements TicTacToeEvent {
 
     public CreateGameRequestedEvent(String correlationId, UUID sessionId, String mode,
