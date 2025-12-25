@@ -2,9 +2,13 @@ package be.kdg.int5.banditbackend.game.adapters.in.listeners;
 
 import be.kdg.int5.banditbackend.common.config.RabbitMQTopology;
 import be.kdg.int5.banditbackend.common.events.GameStateReceivedEvent;
+import be.kdg.int5.banditbackend.game.domain.playerstats.PlayerGameStats;
+import be.kdg.int5.banditbackend.game.domain.session.GameResult;
 import be.kdg.int5.banditbackend.game.domain.session.Session;
 import be.kdg.int5.banditbackend.game.domain.session.SessionId;
 import be.kdg.int5.banditbackend.game.domain.session.SessionStatus;
+import be.kdg.int5.banditbackend.game.port.out.playerstats.LoadPlayerGameStatsPort;
+import be.kdg.int5.banditbackend.game.port.out.playerstats.SavePlayerGameStatsPort;
 import be.kdg.int5.banditbackend.game.port.out.session.LoadSessionPort;
 import be.kdg.int5.banditbackend.game.port.out.session.UpdateSessionPort;
 import lombok.extern.slf4j.Slf4j;
@@ -21,11 +25,17 @@ public class TicTacToeResponseListener {
 
     private final LoadSessionPort loadSessionPort;
     private final UpdateSessionPort updateSessionPort;
+    private final LoadPlayerGameStatsPort loadPlayerGameStatsPort;
+    private final SavePlayerGameStatsPort savePlayerGameStatsPort;
 
     public TicTacToeResponseListener(LoadSessionPort loadSessionPort,
-                                     UpdateSessionPort updateSessionPort) {
+                                     UpdateSessionPort updateSessionPort,
+                                     LoadPlayerGameStatsPort loadPlayerGameStatsPort,
+                                     SavePlayerGameStatsPort savePlayerGameStatsPort) {
         this.loadSessionPort = loadSessionPort;
         this.updateSessionPort = updateSessionPort;
+        this.loadPlayerGameStatsPort = loadPlayerGameStatsPort;
+        this.savePlayerGameStatsPort = savePlayerGameStatsPort;
     }
 
     @RabbitListener(queues = RabbitMQTopology.TICTACTOE_RESPONSES_QUEUE)
@@ -65,7 +75,41 @@ public class TicTacToeResponseListener {
             session.setStatus(SessionStatus.COMPLETED);
             updateSessionPort.update(session);
             log.info("Session {} completed with status {}", session.getId(), event.gameStatus());
+
+            // Record game results for players
+            recordGameResults(session, event);
         }
+    }
+
+    private void recordGameResults(Session session, GameStateReceivedEvent event) {
+        GameResult result = determinePlayerResult(event.playerSymbol(), event.winner(), event.gameStatus());
+
+        for (UUID playerId : session.getParticipants()) {
+            PlayerGameStats stats = loadPlayerGameStatsPort
+                    .findByPlayerIdAndGameId(playerId, session.getGameId())
+                    .orElse(new PlayerGameStats(playerId, session.getGameId()));
+
+            switch (result) {
+                case WIN -> stats.recordWin();
+                case LOSS -> stats.recordLoss();
+                case DRAW -> stats.recordDraw();
+            }
+
+            savePlayerGameStatsPort.save(stats);
+            log.info("Recorded {} for player {} in game {}", result, playerId, session.getGameId());
+        }
+    }
+
+    private GameResult determinePlayerResult(String playerSymbol, String winner, String gameStatus) {
+        if (gameStatus.equalsIgnoreCase("draw")) {
+            return GameResult.DRAW;
+        }
+
+        if (winner != null && winner.equalsIgnoreCase(playerSymbol)) {
+            return GameResult.WIN;
+        }
+
+        return GameResult.LOSS;
     }
 
     private Optional<Session> tryFindSessionByCorrelationId(String correlationId) {
