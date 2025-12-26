@@ -34,4 +34,13 @@ public interface LoadLobbyPort {
      */
     List<Lobby> findAvailableByGameId(GameId gameId);
 
+    /**
+     * finds all WAITING lobbies for a game where the user is a participant
+     *
+     * @param gameId the game id
+     * @param userId the user id
+     * @return a list of lobbies where user is a participant
+     */
+    List<Lobby> findByGameIdAndParticipant(GameId gameId, UserId userId);
+
 }

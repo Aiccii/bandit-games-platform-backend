@@ -4,6 +4,7 @@ import be.kdg.int5.banditbackend.platform.domain.lobby.Lobby;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.delete.DeleteLobbyCommand;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.delete.DeleteLobbyResult;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.delete.DeleteLobbyUseCase;
+import be.kdg.int5.banditbackend.platform.port.out.lobby.DeleteLobbyInvitationPort;
 import be.kdg.int5.banditbackend.platform.port.out.lobby.DeleteLobbyPort;
 import be.kdg.int5.banditbackend.platform.port.out.lobby.LoadLobbyPort;
 import lombok.extern.slf4j.Slf4j;
@@ -18,10 +19,12 @@ public class DeleteLobbyUseCaseImpl implements DeleteLobbyUseCase {
 
     private final LoadLobbyPort loadLobbyPort;
     private final DeleteLobbyPort deleteLobbyPort;
+    private final DeleteLobbyInvitationPort deleteLobbyInvitationPort;
 
-    public DeleteLobbyUseCaseImpl(LoadLobbyPort loadLobbyPort, DeleteLobbyPort deleteLobbyPort) {
+    public DeleteLobbyUseCaseImpl(LoadLobbyPort loadLobbyPort, DeleteLobbyPort deleteLobbyPort, DeleteLobbyInvitationPort deleteLobbyInvitationPort) {
         this.loadLobbyPort = loadLobbyPort;
         this.deleteLobbyPort = deleteLobbyPort;
+        this.deleteLobbyInvitationPort = deleteLobbyInvitationPort;
     }
 
     @Override
@@ -50,7 +53,11 @@ public class DeleteLobbyUseCaseImpl implements DeleteLobbyUseCase {
             return DeleteLobbyResult.failure("Cannot delete a lobby that has already started");
         }
 
-        // 4. Delete the lobby
+        // 4. Delete all invitations for this lobby
+        deleteLobbyInvitationPort.deleteByLobbyId(command.lobbyId());
+        log.debug("Deleted all invitations for lobby {}", command.lobbyId());
+
+        // 5. Delete the lobby
         deleteLobbyPort.delete(command.lobbyId());
 
         log.info("Lobby {} deleted by user {}", command.lobbyId(), command.userId());

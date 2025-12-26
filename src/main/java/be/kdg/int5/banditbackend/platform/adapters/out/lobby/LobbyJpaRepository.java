@@ -31,4 +31,11 @@ public interface LobbyJpaRepository extends JpaRepository<LobbyJpaEntity, UUID> 
     default List<LobbyJpaEntity> findAvailableByGameId(UUID gameId) {
         return findByGameIdAndStatusOrderByCreatedAtDesc(gameId, LobbyStatus.WAITING);
     }
+
+    /**
+     * Find all WAITING lobbies for a game where the user is a participant
+     */
+    @Query("SELECT l FROM LobbyJpaEntity l JOIN l.participants p " +
+            "WHERE l.gameId = :gameId AND p = :userId AND l.status = 'WAITING'")
+    List<LobbyJpaEntity> findByGameIdAndParticipant(@Param("gameId") UUID gameId, @Param("userId") UUID userId);
 }

@@ -7,7 +7,10 @@ import be.kdg.int5.banditbackend.platform.port.out.lobby.LoadLobbyPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @Slf4j
@@ -20,22 +23,40 @@ public class LoadAvailableLobbiesUseCaseImpl implements LoadAvailableLobbiesUseC
     }
 
     /**
-     * Loads all available (WAITING) PUBLIC lobbies for a specific game.
-     * Private and AI_ONLY lobbies are excluded from the list.
+     * Loads all available lobbies for a specific game that the user can see:
+     * - All PUBLIC lobbies in WAITING state
+     * - PRIVATE lobbies where the user is a participant
      *
-     * @param command contains the game id
-     * @return a list of available public lobbies
+     * @param command contains the game id and optionally the user id
+     * @return a list of available lobbies
      */
     @Override
     public List<Lobby> loadAvailableLobbies(LoadAvailableLobbiesCommand command) {
-        log.debug("Loading available public lobbies for game {}", command.gameId());
+        log.debug("Loading available lobbies for game {} and user {}", command.gameId(), command.userId());
 
-        List<Lobby> lobbies = loadLobbyPort.findAvailableByGameId(command.gameId()).stream()
+        // Get all public lobbies
+        List<Lobby> publicLobbies = loadLobbyPort.findAvailableByGameId(command.gameId()).stream()
                 .filter(Lobby::isPublic)
                 .toList();
 
-        log.debug("Found {} available public lobbies for game {}", lobbies.size(), command.gameId());
+        // If no user provided, just return public lobbies
+        if (command.userId() == null) {
+            log.debug("Found {} available public lobbies for game {}", publicLobbies.size(), command.gameId());
+            return publicLobbies;
+        }
 
-        return lobbies;
+        // Get user's private lobbies (where they are a participant)
+        List<Lobby> userLobbies = loadLobbyPort.findByGameIdAndParticipant(command.gameId(), command.userId()).stream()
+                .filter(lobby -> !lobby.isPublic()) // Only include private ones (public already included above)
+                .toList();
+
+        // Combine and deduplicate
+        Set<Lobby> allLobbies = new HashSet<>(publicLobbies);
+        allLobbies.addAll(userLobbies);
+
+        log.debug("Found {} total lobbies for game {} (public: {}, user's private: {})",
+                allLobbies.size(), command.gameId(), publicLobbies.size(), userLobbies.size());
+
+        return new ArrayList<>(allLobbies);
     }
 }
