@@ -1,6 +1,7 @@
 package be.kdg.int5.banditbackend.game.adapters.out.playerstats;
 
 import be.kdg.int5.banditbackend.game.domain.playerstats.PlayerGameStats;
+import be.kdg.int5.banditbackend.game.domain.session.GameResult;
 import be.kdg.int5.banditbackend.game.port.out.playerstats.LoadPlayerGameStatsPort;
 import be.kdg.int5.banditbackend.game.port.out.playerstats.SavePlayerGameStatsPort;
 import org.springframework.stereotype.Component;
@@ -41,5 +42,10 @@ public class PlayerGameStatsJpaAdapter implements LoadPlayerGameStatsPort, SaveP
         PlayerGameStatsJpaEntity entity = mapper.toEntity(stats);
         PlayerGameStatsJpaEntity saved = repository.save(entity);
         return mapper.toDomain(saved);
+    }
+
+    @Override
+    public int countWins(UUID playerId, UUID gameId) {
+        return repository.countByPlayerIdAndGameIdAndResult(playerId, gameId, GameResult.WIN);
     }
 }

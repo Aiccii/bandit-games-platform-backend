@@ -1,5 +1,6 @@
 package be.kdg.int5.banditbackend.game.adapters.out.playerstats;
 
+import be.kdg.int5.banditbackend.game.domain.session.GameResult;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -12,4 +13,6 @@ public interface PlayerGameStatsJpaRepository extends JpaRepository<PlayerGameSt
     List<PlayerGameStatsJpaEntity> findByPlayerIdAndGameId(UUID playerId, UUID gameId);
 
     List<PlayerGameStatsJpaEntity> findByPlayerIdAndGameIdAndGameMode(UUID playerId, UUID gameId, String gameMode);
+
+    int countByPlayerIdAndGameIdAndResult(UUID playerId, UUID gameId, GameResult result);
 }

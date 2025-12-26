@@ -16,4 +16,9 @@ public interface LoadPlayerGameStatsPort {
      * Find all game records for a player in a specific game and mode.
      */
     List<PlayerGameStats> findByPlayerIdAndGameIdAndGameMode(UUID playerId, UUID gameId, String gameMode);
+
+    /**
+     * Count the total number of wins for a player in a specific game.
+     */
+    int countWins(UUID playerId, UUID gameId);
 }
