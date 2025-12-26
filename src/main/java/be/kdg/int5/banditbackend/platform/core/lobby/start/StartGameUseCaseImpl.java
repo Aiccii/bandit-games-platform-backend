@@ -1,6 +1,11 @@
 package be.kdg.int5.banditbackend.platform.core.lobby.start;
 
+import be.kdg.int5.banditbackend.game.domain.session.Session;
+import be.kdg.int5.banditbackend.game.port.in.session.create.CreateSessionCommand;
+import be.kdg.int5.banditbackend.game.port.in.session.create.CreateSessionUseCase;
 import be.kdg.int5.banditbackend.platform.domain.lobby.Lobby;
+import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyVisibility;
+import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.start.StartGameCommand;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.start.StartGameResult;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.start.StartGameUseCase;
@@ -10,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,10 +25,14 @@ public class StartGameUseCaseImpl implements StartGameUseCase {
 
     private final LoadLobbyPort loadLobbyPort;
     private final UpdateLobbyPort updateLobbyPort;
+    private final CreateSessionUseCase createSessionUseCase;
 
-    public StartGameUseCaseImpl(LoadLobbyPort loadLobbyPort, UpdateLobbyPort updateLobbyPort) {
+    public StartGameUseCaseImpl(LoadLobbyPort loadLobbyPort,
+                                UpdateLobbyPort updateLobbyPort,
+                                CreateSessionUseCase createSessionUseCase) {
         this.loadLobbyPort = loadLobbyPort;
         this.updateLobbyPort = updateLobbyPort;
+        this.createSessionUseCase = createSessionUseCase;
     }
 
     @Override
@@ -64,13 +74,28 @@ public class StartGameUseCaseImpl implements StartGameUseCase {
         // 6. Persist the updated lobby
         Lobby updatedLobby = updateLobbyPort.update(lobby);
 
-        // 7. Generate a session ID for the game
-        UUID sessionId = UUID.randomUUID();
+        // 7. Determine game mode based on lobby visibility
+        String mode = lobby.getVisibility() == LobbyVisibility.AI_ONLY ? "pvai" : "pvp";
+
+        // 8. Create the game session
+        List<UUID> participantIds = lobby.getParticipants().stream()
+                .map(UserId::uuid)
+                .toList();
+
+        Session session = createSessionUseCase.createSession(new CreateSessionCommand(
+                lobby.getId().id(),
+                lobby.getGameId().uuid(),
+                participantIds,
+                mode,
+                "X",  // First player is X
+                null, // No AI difficulty for PvP
+                false // No adaptive difficulty for PvP
+        ));
 
         log.info("Game started in lobby {} by user {}. Session ID: {}",
-                command.lobbyId(), command.userId(), sessionId);
+                command.lobbyId(), command.userId(), session.getId().uuid());
 
-        return StartGameResult.success(updatedLobby, sessionId);
+        return StartGameResult.success(updatedLobby, session.getId().uuid());
     }
 
 }

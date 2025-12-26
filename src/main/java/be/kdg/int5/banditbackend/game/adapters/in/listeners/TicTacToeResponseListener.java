@@ -14,6 +14,10 @@ import be.kdg.int5.banditbackend.game.port.out.playerstats.SavePlayerGameStatsPo
 import be.kdg.int5.banditbackend.game.port.out.playerstats.SavePlayerStreakPort;
 import be.kdg.int5.banditbackend.game.port.out.session.LoadSessionPort;
 import be.kdg.int5.banditbackend.game.port.out.session.UpdateSessionPort;
+import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyId;
+import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyStatus;
+import be.kdg.int5.banditbackend.platform.port.out.lobby.LoadLobbyPort;
+import be.kdg.int5.banditbackend.platform.port.out.lobby.UpdateLobbyPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.context.ApplicationEventPublisher;
@@ -34,19 +38,25 @@ public class TicTacToeResponseListener {
     private final LoadPlayerStreakPort loadPlayerStreakPort;
     private final SavePlayerStreakPort savePlayerStreakPort;
     private final ApplicationEventPublisher eventPublisher;
+    private final LoadLobbyPort loadLobbyPort;
+    private final UpdateLobbyPort updateLobbyPort;
 
     public TicTacToeResponseListener(LoadSessionPort loadSessionPort,
                                      UpdateSessionPort updateSessionPort,
                                      SavePlayerGameStatsPort savePlayerGameStatsPort,
                                      LoadPlayerStreakPort loadPlayerStreakPort,
                                      SavePlayerStreakPort savePlayerStreakPort,
-                                     ApplicationEventPublisher eventPublisher) {
+                                     ApplicationEventPublisher eventPublisher,
+                                     LoadLobbyPort loadLobbyPort,
+                                     UpdateLobbyPort updateLobbyPort) {
         this.loadSessionPort = loadSessionPort;
         this.updateSessionPort = updateSessionPort;
         this.savePlayerGameStatsPort = savePlayerGameStatsPort;
         this.loadPlayerStreakPort = loadPlayerStreakPort;
         this.savePlayerStreakPort = savePlayerStreakPort;
         this.eventPublisher = eventPublisher;
+        this.loadLobbyPort = loadLobbyPort;
+        this.updateLobbyPort = updateLobbyPort;
     }
 
     @RabbitListener(queues = RabbitMQTopology.TICTACTOE_RESPONSES_QUEUE)
@@ -87,18 +97,32 @@ public class TicTacToeResponseListener {
             updateSessionPort.update(session);
             log.info("Session {} completed with status {}", session.getId(), event.gameStatus());
 
+            // Mark the lobby as completed
+            if (session.getLobbyId() != null) {
+                loadLobbyPort.findById(new LobbyId(session.getLobbyId()))
+                        .ifPresent(lobby -> {
+                            lobby.setStatus(LobbyStatus.COMPLETED);
+                            updateLobbyPort.update(lobby);
+                            log.info("Lobby {} marked as COMPLETED", session.getLobbyId());
+                        });
+            }
+
             // Record game results for players
             recordGameResults(session, event);
         }
     }
 
     private void recordGameResults(Session session, GameStateReceivedEvent event) {
-        GameResult result = determinePlayerResult(event.playerSymbol(), event.winner(), event.gameStatus());
         String gameMode = session.getGameMode();
+        var participants = session.getParticipants();
         int moveCount = calculateMoveCount(event.board());
 
-        for (UUID playerId : session.getParticipants()) {
-            // Create a new game record for this player
+        // For PvP: participants[0] = X, participants[1] = O
+        for (int i = 0; i < participants.size(); i++) {
+            UUID playerId = participants.get(i);
+            String playerSymbol = (i == 0) ? "X" : "O";
+            GameResult result = determinePlayerResult(playerSymbol, event.winner(), event.gameStatus());
+
             PlayerGameStats gameRecord = PlayerGameStats.create(
                     playerId,
                     session.getGameId(),
@@ -108,8 +132,8 @@ public class TicTacToeResponseListener {
             );
 
             savePlayerGameStatsPort.save(gameRecord);
-            log.info("Recorded {} for player {} in game {} (mode: {}, sessionId: {})",
-                    result, playerId, session.getGameId(), gameMode, session.getId().uuid());
+            log.info("Recorded {} for player {} (symbol: {}) in game {} (mode: {}, sessionId: {})",
+                    result, playerId, playerSymbol, session.getGameId(), gameMode, session.getId().uuid());
 
             // Update player streak
             int currentStreak = updatePlayerStreak(playerId, session.getGameId(), result);

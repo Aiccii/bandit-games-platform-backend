@@ -104,4 +104,19 @@ public class LobbyJpaAdapter implements CreateLobbyPort, LoadLobbyPort, UpdateLo
         lobbyJpaRepository.deleteById(lobbyId.id());
     }
 
+    /**
+     * finds all WAITING lobbies for a game where the user is a participant
+     *
+     * @param gameId the game id
+     * @param userId the user id
+     * @return a list of lobbies where user is a participant
+     */
+    @Override
+    public List<Lobby> findByGameIdAndParticipant(GameId gameId, UserId userId) {
+        return lobbyJpaRepository.findByGameIdAndParticipant(gameId.uuid(), userId.uuid())
+                .stream()
+                .map(lobbyMapper::toDomainEntity)
+                .toList();
+    }
+
 }

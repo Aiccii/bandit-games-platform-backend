@@ -6,6 +6,7 @@ import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyInvitation;
 import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyInvitationId;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import be.kdg.int5.banditbackend.platform.port.out.lobby.CreateLobbyInvitationPort;
+import be.kdg.int5.banditbackend.platform.port.out.lobby.DeleteLobbyInvitationPort;
 import be.kdg.int5.banditbackend.platform.port.out.lobby.LoadLobbyInvitationPort;
 import be.kdg.int5.banditbackend.platform.port.out.lobby.UpdateLobbyInvitationPort;
 import org.springframework.stereotype.Repository;
@@ -18,7 +19,7 @@ import java.util.Optional;
 
 @Repository
 @Transactional
-public class LobbyInvitationJpaAdapter implements CreateLobbyInvitationPort, LoadLobbyInvitationPort, UpdateLobbyInvitationPort {
+public class LobbyInvitationJpaAdapter implements CreateLobbyInvitationPort, LoadLobbyInvitationPort, UpdateLobbyInvitationPort, DeleteLobbyInvitationPort {
 
     private final LobbyInvitationJpaRepository repository;
     private final LobbyInvitationMapper mapper;
@@ -60,5 +61,10 @@ public class LobbyInvitationJpaAdapter implements CreateLobbyInvitationPort, Loa
                 .orElseThrow(() -> new NoSuchElementException("Invitation not found"));
         mapper.updateEntityFromDomain(invitation, entity);
         return mapper.toDomainEntity(repository.save(entity));
+    }
+
+    @Override
+    public void deleteByLobbyId(LobbyId lobbyId) {
+        repository.deleteByLobbyId(lobbyId.id());
     }
 }

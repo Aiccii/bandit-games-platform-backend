@@ -18,4 +18,6 @@ public interface LobbyInvitationJpaRepository extends JpaRepository<LobbyInvitat
     List<LobbyInvitationJpaEntity> findByInviteeIdAndStatusAndExpiresAtAfter(
             UUID inviteeId, InvitationStatus status, LocalDateTime now);
 
+    void deleteByLobbyId(UUID lobbyId);
+
 }

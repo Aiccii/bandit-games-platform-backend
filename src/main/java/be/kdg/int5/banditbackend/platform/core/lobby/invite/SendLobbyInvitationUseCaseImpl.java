@@ -62,8 +62,8 @@ public class SendLobbyInvitationUseCaseImpl implements SendLobbyInvitationUseCas
             return SendLobbyInvitationResult.failure("You are not a member of this lobby");
         }
 
-        // 3. Check lobby is still accepting players
-        if (!lobby.isJoinable()) {
+        // 3. Check lobby is still accepting players (by invitation)
+        if (!lobby.isJoinableByInvitation()) {
             return SendLobbyInvitationResult.failure("Lobby is not accepting new players");
         }
 
