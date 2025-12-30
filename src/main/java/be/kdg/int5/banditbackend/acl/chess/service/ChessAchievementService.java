@@ -1,10 +1,11 @@
 package be.kdg.int5.banditbackend.acl.chess.service;
 
 import be.kdg.int5.banditbackend.acl.chess.dtos.AchievementAcquiredMessage;
+import be.kdg.int5.banditbackend.acl.chess.persistence.ChessGameSessionJpaEntity;
 import be.kdg.int5.banditbackend.acl.chess.persistence.ChessGameSessionRepository;
 import be.kdg.int5.banditbackend.platform.domain.achievements.GameAchievement;
 import be.kdg.int5.banditbackend.platform.domain.game.GameId;
-import be.kdg.int5.banditbackend.platform.domain.user.User;
+import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import be.kdg.int5.banditbackend.platform.port.in.achievement.user.create.UnlockAchievementCommand;
 import be.kdg.int5.banditbackend.platform.port.in.achievement.user.create.UnlockAchievementResult;
 import be.kdg.int5.banditbackend.platform.port.in.achievement.user.create.UnlockAchievementUseCase;
@@ -22,16 +23,13 @@ public class ChessAchievementService {
 
     private static final Logger log = LoggerFactory.getLogger(ChessAchievementService.class);
 
-    private final PlayerResolver playerResolver;
     private final LoadGameAchievementPort loadGameAchievementPort;
     private final UnlockAchievementUseCase unlockAchievementUseCase;
     private final ChessGameSessionRepository chessGameSessionRepository;
 
-    public ChessAchievementService(PlayerResolver playerResolver,
-                                   LoadGameAchievementPort loadGameAchievementPort,
+    public ChessAchievementService(LoadGameAchievementPort loadGameAchievementPort,
                                    UnlockAchievementUseCase unlockAchievementUseCase,
                                    ChessGameSessionRepository chessGameSessionRepository) {
-        this.playerResolver = playerResolver;
         this.loadGameAchievementPort = loadGameAchievementPort;
         this.unlockAchievementUseCase = unlockAchievementUseCase;
         this.chessGameSessionRepository = chessGameSessionRepository;
@@ -39,21 +37,37 @@ public class ChessAchievementService {
 
     @Transactional
     public void processAchievement(AchievementAcquiredMessage message) {
-        // 1. Resolve player (UUID first, then username fallback)
-        Optional<User> userOpt = playerResolver.resolvePlayer(message.playerId(), message.playerName());
-        if (userOpt.isEmpty()) {
-            log.warn("Could not resolve player for achievement: playerId={}, playerName={}",
-                    message.playerId(), message.playerName());
+        // 1. Get chess session to find platform game ID and participant user IDs
+        Optional<ChessGameSessionJpaEntity> sessionOpt = chessGameSessionRepository.findById(message.gameId());
+        if (sessionOpt.isEmpty()) {
+            log.warn("Chess session not found for achievement: {}", message.gameId());
             return;
         }
-        User user = userOpt.get();
+        ChessGameSessionJpaEntity session = sessionOpt.get();
 
-        // 2. Get platform game ID from chess session
-        UUID platformGameId = getPlatformGameId(message.gameId());
+        UUID platformGameId = session.getPlatformGameId();
         if (platformGameId == null) {
-            log.warn("Could not find platform game ID for chess session: {}", message.gameId());
+            log.warn("No platform game ID for chess session: {}", message.gameId());
             return;
         }
+
+        // 2. Determine which platform user earned the achievement
+        // Primary strategy: Use playerId directly from message (this is the platform UUID)
+        UUID platformUserId = message.playerId();
+
+        // Fallback: try to resolve from session if playerId not available
+        if (platformUserId == null) {
+            platformUserId = resolvePlayerFromSession(session, message.playerName());
+        }
+
+        if (platformUserId == null) {
+            log.warn("Could not resolve platform user for player: {} in session: {}",
+                    message.playerName(), message.gameId());
+            return;
+        }
+
+        log.debug("Resolved platform user {} for achievement (from playerId: {})",
+                platformUserId, message.playerId() != null);
 
         // 3. Find achievement by code (name field in our domain)
         GameId gameId = GameId.of(platformGameId);
@@ -68,7 +82,7 @@ public class ChessAchievementService {
 
         // 4. Unlock achievement (already idempotent)
         UnlockAchievementCommand command = new UnlockAchievementCommand(
-                user.getId(),
+                UserId.of(platformUserId),
                 achievement.getAchievementId()
         );
 
@@ -76,16 +90,40 @@ public class ChessAchievementService {
 
         if (result.alreadyUnlocked()) {
             log.debug("Achievement {} already unlocked for user {}",
-                    message.achievementType(), user.getUsername());
+                    message.achievementType(), platformUserId);
         } else {
             log.info("Unlocked achievement {} for user {}",
-                    message.achievementType(), user.getUsername());
+                    message.achievementType(), platformUserId);
         }
     }
 
-    private UUID getPlatformGameId(UUID chessSessionId) {
-        return chessGameSessionRepository.findById(chessSessionId)
-                .map(entity -> entity.getPlatformGameId())
-                .orElse(null);
+    /**
+     * Resolves the platform user ID from Chess's player name.
+     * Chess typically uses "Player 1"/"white" for the first player and "Player 2"/"black" for the second.
+     */
+    private UUID resolvePlayerFromSession(ChessGameSessionJpaEntity session, String playerName) {
+        if (playerName == null) {
+            return null;
+        }
+
+        String normalized = playerName.toLowerCase().trim();
+
+        // Match by common patterns used by Chess games
+        if (normalized.contains("1") || normalized.contains("white")) {
+            return session.getWhitePlayerUserId();
+        } else if (normalized.contains("2") || normalized.contains("black")) {
+            return session.getBlackPlayerUserId();
+        }
+
+        // Fallback: try to match by stored player names
+        if (playerName.equalsIgnoreCase(session.getWhitePlayerName())) {
+            return session.getWhitePlayerUserId();
+        } else if (playerName.equalsIgnoreCase(session.getBlackPlayerName())) {
+            return session.getBlackPlayerUserId();
+        }
+
+        // Last resort: return white player (first participant)
+        log.warn("Could not determine player position for '{}', defaulting to white player", playerName);
+        return session.getWhitePlayerUserId();
     }
 }

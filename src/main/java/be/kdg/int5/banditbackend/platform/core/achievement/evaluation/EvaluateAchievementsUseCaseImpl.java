@@ -1,5 +1,6 @@
 package be.kdg.int5.banditbackend.platform.core.achievement.evaluation;
 
+import be.kdg.int5.banditbackend.game.domain.session.GameResult;
 import be.kdg.int5.banditbackend.game.port.out.playerstats.LoadPlayerGameStatsPort;
 import be.kdg.int5.banditbackend.platform.domain.achievements.AchievementId;
 import be.kdg.int5.banditbackend.platform.domain.achievements.GameAchievement;
@@ -94,6 +95,11 @@ public class EvaluateAchievementsUseCaseImpl implements EvaluateAchievementsUseC
 
         // 5. Get total wins for evaluation context
         int totalWins = loadPlayerGameStatsPort.countWins(command.playerId(), command.gameId());
+
+        // Include current game's win in the count (transaction may not have committed yet)
+        if (command.result() == GameResult.WIN) {
+            totalWins += 1;
+        }
 
         // 6. Build evaluation context
         AchievementEvaluationContext context = new AchievementEvaluationContext(

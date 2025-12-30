@@ -15,7 +15,8 @@ public record GameResponseDto(
         int numberOfPlayers,
         String gameType,
         boolean hasAi,
-        List<String> aiLevels
+        List<String> aiLevels,
+        String frontendUrl
 ) {
 
     /**
@@ -30,7 +31,8 @@ public record GameResponseDto(
                 numberOfPlayers(),
                 gameType(),
                 hasAi(),
-                aiLevels()
+                aiLevels(),
+                frontendUrl()
         );
     }
 
@@ -43,7 +45,8 @@ public record GameResponseDto(
                 entity.getNumberOfPlayers(),
                 entity.getGameType(),
                 entity.isHasAi(),
-                entity.getAiLevels() != null ? List.copyOf(entity.getAiLevels()) : List.of()
+                entity.getAiLevels() != null ? List.copyOf(entity.getAiLevels()) : List.of(),
+                entity.getFrontendUrl()
         );
     }
 
@@ -56,7 +59,8 @@ public record GameResponseDto(
                 game.getNumberOfPlayers(),
                 game.getGameType(),
                 game.isHasAi(),
-                game.getAiLevels() != null ? List.copyOf(game.getAiLevels()) : List.of()
+                game.getAiLevels() != null ? List.copyOf(game.getAiLevels()) : List.of(),
+                game.getFrontendUrl()
         );
     }
 
@@ -67,15 +71,7 @@ public record GameResponseDto(
         }
 
         return games.stream()
-                .map(game -> new GameResponseDto(
-                        game.getId() != null ? game.getId().uuid() : null,
-                        game.getTitle(),
-                        game.getDescription(),
-                        game.getNumberOfPlayers(),
-                        game.getGameType(),
-                        game.isHasAi(),
-                        game.getAiLevels() != null ? List.copyOf(game.getAiLevels()) : List.of()
-                ))
+                .map(GameResponseDto::fromDomain)
                 .toList();
     }
 

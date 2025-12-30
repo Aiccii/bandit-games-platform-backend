@@ -20,8 +20,10 @@ public class Game {
 
     private List<String> aiLevels; // a list of the provided levels from the game
 
+    private String frontendUrl; // URL to redirect users to play the game
 
-    public Game(GameId id, String title, String description, int numberOfPlayers, String gameType, boolean hasAi, List<String> aiLevels) {
+
+    public Game(GameId id, String title, String description, int numberOfPlayers, String gameType, boolean hasAi, List<String> aiLevels, String frontendUrl) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -29,16 +31,18 @@ public class Game {
         this.gameType = gameType;
         this.hasAi = hasAi;
         this.aiLevels = aiLevels == null ? List.of() : List.copyOf(aiLevels);
+        this.frontendUrl = frontendUrl;
     }
 
 
-    public Game(String title, String description, int numberOfPlayers, String gameType, boolean hasAi, List<String> aiLevels) {
+    public Game(String title, String description, int numberOfPlayers, String gameType, boolean hasAi, List<String> aiLevels, String frontendUrl) {
         this.title = title;
         this.description = description;
         this.numberOfPlayers = numberOfPlayers;
         this.gameType = gameType;
         this.hasAi = hasAi;
         this.aiLevels = aiLevels == null ? List.of() : List.copyOf(aiLevels);
+        this.frontendUrl = frontendUrl;
     }
 
 
@@ -68,5 +72,9 @@ public class Game {
 
     public List<String> getAiLevels() {
         return aiLevels;
+    }
+
+    public String getFrontendUrl() {
+        return frontendUrl;
     }
 }

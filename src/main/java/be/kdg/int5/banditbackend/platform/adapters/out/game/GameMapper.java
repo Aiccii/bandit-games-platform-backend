@@ -30,7 +30,8 @@ public class GameMapper {
                 game.getNumberOfPlayers(),
                 game.getGameType(),
                 game.isHasAi(),
-                game.getAiLevels() != null ? new ArrayList<>(game.getAiLevels()) : new ArrayList<>()
+                game.getAiLevels() != null ? new ArrayList<>(game.getAiLevels()) : new ArrayList<>(),
+                game.getFrontendUrl()
         );
     }
 
@@ -52,7 +53,8 @@ public class GameMapper {
                 entity.getNumberOfPlayers(),
                 entity.getGameType(),
                 entity.isHasAi(),
-                entity.getAiLevels()
+                entity.getAiLevels(),
+                entity.getFrontendUrl()
         );
     }
 }

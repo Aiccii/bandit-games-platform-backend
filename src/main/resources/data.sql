@@ -3,9 +3,9 @@
 -- =====================
 -- GAMES
 -- =====================
-INSERT INTO bandit_game.games (id, title, description, number_of_players, game_type, has_ai, ai_levels)
+INSERT INTO bandit_platform.games (id, title, description, number_of_players, game_type, has_ai, ai_levels, frontend_url)
 VALUES
-    ('11111111-1111-1111-1111-111111111111', 'TicTacToe', 'Classic Tic Tac Toe game. Get three in a row to win!', 2, 'BOARD', true, ARRAY['easy', 'medium', 'hard', 'adaptive']);
+    ('11111111-1111-1111-1111-111111111111', 'TicTacToe', 'Classic Tic Tac Toe game. Get three in a row to win!', 2, 'BOARD', true, ARRAY['easy', 'medium', 'hard', 'adaptive'], 'http://localhost:3000/games/tictactoe');
 
 -- =====================
 -- USERS

@@ -30,7 +30,7 @@ public class ChessMoveTranslator {
 
     public ChessMoveJpaEntity toJpaEntity(ChessMove move) {
         return new ChessMoveJpaEntity(
-                move.getId(),
+                null, // Let JPA generate the ID
                 move.getChessGameSessionId(),
                 move.getMoveNumber(),
                 move.getFromSquare(),

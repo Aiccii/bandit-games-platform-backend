@@ -29,7 +29,7 @@ public class DataSeeder implements ApplicationRunner {
         try {
             // Check if data already exists (to avoid duplicate inserts on restart without schema recreation)
             Integer gameCount = jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM bandit_game.games", Integer.class);
+                    "SELECT COUNT(*) FROM bandit_platform.games", Integer.class);
 
             if (gameCount != null && gameCount > 0) {
                 log.info("Data already seeded, skipping...");
@@ -37,7 +37,7 @@ public class DataSeeder implements ApplicationRunner {
             }
 
             // Load and execute seed SQL
-            ClassPathResource resource = new ClassPathResource("seed-data.sql");
+            ClassPathResource resource = new ClassPathResource("data.sql");
             String sql = StreamUtils.copyToString(resource.getInputStream(), StandardCharsets.UTF_8);
             log.info("Loaded seed SQL file, length: {} chars", sql.length());
 

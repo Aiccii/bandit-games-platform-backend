@@ -74,7 +74,8 @@ public class GameCommandController {
                         createGameRequest.numberOfPlayers(),
                         createGameRequest.gameType(),
                         createGameRequest.hasAi(),
-                        createGameRequest.aiLevels()
+                        createGameRequest.aiLevels(),
+                        createGameRequest.frontendUrl()
                 )
         );
 

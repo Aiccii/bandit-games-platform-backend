@@ -12,10 +12,11 @@ public record StartGameResponseDto(
         UUID sessionId,
         List<UUID> participants,
         String status,
+        String frontendUrl,
         String message
 ) {
 
-    public static StartGameResponseDto fromDomain(Lobby lobby, UUID sessionId) {
+    public static StartGameResponseDto fromDomain(Lobby lobby, UUID sessionId, String frontendUrl) {
         List<UUID> participantIds = lobby.getParticipants() != null
                 ? lobby.getParticipants().stream().map(UserId::uuid).toList()
                 : List.of();
@@ -26,6 +27,7 @@ public record StartGameResponseDto(
                 sessionId,
                 participantIds,
                 lobby.getStatus() != null ? lobby.getStatus().name() : null,
+                frontendUrl,
                 "Game started successfully"
         );
     }

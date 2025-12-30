@@ -1,5 +1,6 @@
 package be.kdg.int5.banditbackend.platform.adapters.in.controllers.user;
 
+import be.kdg.int5.banditbackend.acl.chess.service.ChessPendingResultService;
 import be.kdg.int5.banditbackend.platform.adapters.in.request.user.CreateUserRequest;
 import be.kdg.int5.banditbackend.platform.adapters.in.request.user.DeleteUserRequest;
 import be.kdg.int5.banditbackend.platform.adapters.in.request.user.UpdateUserRequest;
@@ -42,14 +43,20 @@ public class UserCommandController {
     private final DeleteUserUseCase deleteUserUseCase;
     private final LoadUserByIdUseCase loadUserByIdUseCase;
     private final LoadUserByKeycloakIdUseCase loadUserByKeycloakIdUseCase;
+    private final ChessPendingResultService chessPendingResultService;
 
-    public UserCommandController(CreateUserUseCase createUserUseCase, UpdateUserUseCase updateUserUseCase, DeleteUserUseCase deleteUserUseCase, LoadUserByIdUseCase loadUserByIdUseCase, LoadUserByKeycloakIdUseCase loadUserByKeycloakIdUseCase) {
+    public UserCommandController(CreateUserUseCase createUserUseCase,
+                                  UpdateUserUseCase updateUserUseCase,
+                                  DeleteUserUseCase deleteUserUseCase,
+                                  LoadUserByIdUseCase loadUserByIdUseCase,
+                                  LoadUserByKeycloakIdUseCase loadUserByKeycloakIdUseCase,
+                                  ChessPendingResultService chessPendingResultService) {
         this.createUserUseCase = createUserUseCase;
         this.updateUserUseCase = updateUserUseCase;
         this.deleteUserUseCase = deleteUserUseCase;
         this.loadUserByIdUseCase = loadUserByIdUseCase;
         this.loadUserByKeycloakIdUseCase = loadUserByKeycloakIdUseCase;
-
+        this.chessPendingResultService = chessPendingResultService;
     }
 
 
@@ -75,7 +82,7 @@ public class UserCommandController {
             Role role = roles.contains("admin") ? Role.ADMIN : Role.USER;
 
 
-            loadUserByKeycloakIdUseCase.loadUserByKeyCloakId(new LoadUserByKeyCloakIdCommand(keycloakId))
+            User user = loadUserByKeycloakIdUseCase.loadUserByKeyCloakId(new LoadUserByKeyCloakIdCommand(keycloakId))
                     .orElseGet(() -> {
                         User newUser = new User(
                                 UserId.create(),
@@ -87,9 +94,39 @@ public class UserCommandController {
                                 keycloakId
                         );
                         log.info("Creating new user for keycloakId: {}", keycloakId);
-                        return createUserUseCase.createUser(new CreateUserCommand(newUser));
+                        User createdUser = createUserUseCase.createUser(new CreateUserCommand(newUser));
+
+                        // Claim any pending chess results for this user
+                        // (in case they played Chess with their UUID before registering)
+                        try {
+                            int claimedCount = chessPendingResultService.claimPendingResults(createdUser.getId().uuid());
+                            if (claimedCount > 0) {
+                                log.info("Claimed {} pending chess results for new user {}",
+                                        claimedCount, createdUser.getId().uuid());
+                            }
+                        } catch (Exception e) {
+                            log.warn("Failed to claim pending chess results for user {}: {}",
+                                    createdUser.getId().uuid(), e.getMessage());
+                        }
+
+                        return createdUser;
                     });
             log.debug("User registration check completed for keycloakId: {}", keycloakId);
+
+            // Also check for pending results for existing users (in case they played chess
+            // with their platform UUID after registering but results weren't claimed yet)
+            try {
+                if (chessPendingResultService.hasPendingResults(user.getId().uuid())) {
+                    int claimedCount = chessPendingResultService.claimPendingResults(user.getId().uuid());
+                    if (claimedCount > 0) {
+                        log.info("Claimed {} pending chess results for existing user {}",
+                                claimedCount, user.getId().uuid());
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("Failed to check/claim pending chess results for user {}: {}",
+                        user.getId().uuid(), e.getMessage());
+            }
 
         }
 

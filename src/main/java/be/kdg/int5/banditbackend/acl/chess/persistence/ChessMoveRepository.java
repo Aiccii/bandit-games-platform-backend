@@ -10,4 +10,6 @@ import java.util.UUID;
 public interface ChessMoveRepository extends JpaRepository<ChessMoveJpaEntity, UUID> {
 
     List<ChessMoveJpaEntity> findByChessGameSessionIdOrderByMoveNumberAsc(UUID chessGameSessionId);
+
+    boolean existsByChessGameSessionIdAndMoveNumber(UUID chessGameSessionId, int moveNumber);
 }

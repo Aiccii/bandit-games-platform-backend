@@ -1,63 +1,60 @@
 package be.kdg.int5.banditbackend.acl.chess.service;
 
+import be.kdg.int5.banditbackend.acl.chess.dtos.AvailableAchievementDto;
 import be.kdg.int5.banditbackend.acl.chess.dtos.GameRegisteredMessage;
-import be.kdg.int5.banditbackend.acl.chess.translator.GameRegistrationTranslator;
-import be.kdg.int5.banditbackend.platform.domain.achievements.GameAchievement;
-import be.kdg.int5.banditbackend.platform.domain.game.Game;
-import be.kdg.int5.banditbackend.platform.domain.game.GameId;
-import be.kdg.int5.banditbackend.platform.port.out.achievement.game.CreateGameAchievementPort;
-import be.kdg.int5.banditbackend.platform.port.out.game.CreateGamePort;
-import be.kdg.int5.banditbackend.platform.port.out.game.LoadGamePort;
+import be.kdg.int5.banditbackend.platform.port.in.game.register.RegisterExternalGameCommand;
+import be.kdg.int5.banditbackend.platform.port.in.game.register.RegisterExternalGameUseCase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class ChessGameRegistrationService {
 
     private static final Logger log = LoggerFactory.getLogger(ChessGameRegistrationService.class);
 
-    private final CreateGamePort createGamePort;
-    private final LoadGamePort loadGamePort;
-    private final CreateGameAchievementPort createGameAchievementPort;
-    private final GameRegistrationTranslator translator;
+    private final RegisterExternalGameUseCase registerExternalGameUseCase;
 
-    public ChessGameRegistrationService(CreateGamePort createGamePort,
-                                         LoadGamePort loadGamePort,
-                                         CreateGameAchievementPort createGameAchievementPort,
-                                         GameRegistrationTranslator translator) {
-        this.createGamePort = createGamePort;
-        this.loadGamePort = loadGamePort;
-        this.createGameAchievementPort = createGameAchievementPort;
-        this.translator = translator;
+    public ChessGameRegistrationService(RegisterExternalGameUseCase registerExternalGameUseCase) {
+        this.registerExternalGameUseCase = registerExternalGameUseCase;
     }
 
-    @Transactional
     public void registerChessGame(GameRegisteredMessage message) {
-        GameId gameId = GameId.of(message.registrationId());
+        RegisterExternalGameCommand command = toCommand(message);
+        UUID gameId = registerExternalGameUseCase.registerGame(command);
+        log.info("Chess game registration completed: {}", gameId);
+    }
 
-        // Idempotency check - if game already exists, skip
-        if (loadGamePort.loadGame(gameId).isPresent()) {
-            log.info("Chess game {} already registered, skipping", gameId.uuid());
-            return;
+    private RegisterExternalGameCommand toCommand(GameRegisteredMessage message) {
+        List<RegisterExternalGameCommand.AchievementDefinition> achievements = null;
+
+        if (message.availableAchievements() != null) {
+            achievements = message.availableAchievements().stream()
+                    .map(this::toAchievementDefinition)
+                    .toList();
         }
 
-        // Create Game entity
-        Game game = translator.toGame(message);
-        Game createdGame = createGamePort.createGame(game);
-        log.info("Registered Chess game: {}", createdGame.getId().uuid());
+        return new RegisterExternalGameCommand(
+                message.registrationId(),
+                "Chess",
+                "A classic two-player strategy board game",
+                2,
+                "BOARD",
+                false,
+                List.of(),
+                message.frontendUrl(),
+                achievements
+        );
+    }
 
-        // Create GameAchievements
-        List<GameAchievement> achievements = translator.toGameAchievements(message, createdGame.getId());
-        for (GameAchievement achievement : achievements) {
-            createGameAchievementPort.create(achievement);
-            log.debug("Created achievement: {} for game {}", achievement.getName(), createdGame.getId().uuid());
-        }
-
-        log.info("Registered Chess game {} with {} achievements",
-                createdGame.getId().uuid(), achievements.size());
+    private RegisterExternalGameCommand.AchievementDefinition toAchievementDefinition(AvailableAchievementDto dto) {
+        return new RegisterExternalGameCommand.AchievementDefinition(
+                dto.code(),
+                dto.description(),
+                dto.code() // criteria defaults to code
+        );
     }
 }

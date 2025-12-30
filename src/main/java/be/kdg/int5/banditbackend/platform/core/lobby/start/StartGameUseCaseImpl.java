@@ -1,17 +1,21 @@
 package be.kdg.int5.banditbackend.platform.core.lobby.start;
 
+import be.kdg.int5.banditbackend.common.events.LobbyGameStartedEvent;
 import be.kdg.int5.banditbackend.game.domain.session.Session;
 import be.kdg.int5.banditbackend.game.port.in.session.create.CreateSessionCommand;
 import be.kdg.int5.banditbackend.game.port.in.session.create.CreateSessionUseCase;
+import be.kdg.int5.banditbackend.platform.domain.game.Game;
 import be.kdg.int5.banditbackend.platform.domain.lobby.Lobby;
 import be.kdg.int5.banditbackend.platform.domain.lobby.LobbyVisibility;
 import be.kdg.int5.banditbackend.platform.domain.user.UserId;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.start.StartGameCommand;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.start.StartGameResult;
 import be.kdg.int5.banditbackend.platform.port.in.lobby.start.StartGameUseCase;
+import be.kdg.int5.banditbackend.platform.port.out.game.LoadGamePort;
 import be.kdg.int5.banditbackend.platform.port.out.lobby.LoadLobbyPort;
 import be.kdg.int5.banditbackend.platform.port.out.lobby.UpdateLobbyPort;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,13 +30,19 @@ public class StartGameUseCaseImpl implements StartGameUseCase {
     private final LoadLobbyPort loadLobbyPort;
     private final UpdateLobbyPort updateLobbyPort;
     private final CreateSessionUseCase createSessionUseCase;
+    private final LoadGamePort loadGamePort;
+    private final ApplicationEventPublisher eventPublisher;
 
     public StartGameUseCaseImpl(LoadLobbyPort loadLobbyPort,
                                 UpdateLobbyPort updateLobbyPort,
-                                CreateSessionUseCase createSessionUseCase) {
+                                CreateSessionUseCase createSessionUseCase,
+                                LoadGamePort loadGamePort,
+                                ApplicationEventPublisher eventPublisher) {
         this.loadLobbyPort = loadLobbyPort;
         this.updateLobbyPort = updateLobbyPort;
         this.createSessionUseCase = createSessionUseCase;
+        this.loadGamePort = loadGamePort;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -92,10 +102,25 @@ public class StartGameUseCaseImpl implements StartGameUseCase {
                 false // No adaptive difficulty for PvP
         ));
 
-        log.info("Game started in lobby {} by user {}. Session ID: {}",
-                command.lobbyId(), command.userId(), session.getId().uuid());
+        // 9. Load game to get frontendUrl and title for redirect
+        Optional<Game> gameOpt = loadGamePort.loadGame(lobby.getGameId());
+        String frontendUrl = gameOpt.map(Game::getFrontendUrl).orElse(null);
+        String gameTitle = gameOpt.map(Game::getTitle).orElse(null);
 
-        return StartGameResult.success(updatedLobby, session.getId().uuid());
+        // 10. Publish event for ACL modules to set up participant mapping
+        LobbyGameStartedEvent event = new LobbyGameStartedEvent(
+                lobby.getId().id(),
+                lobby.getGameId().uuid(),
+                session.getId().uuid(),
+                participantIds,
+                gameTitle
+        );
+        eventPublisher.publishEvent(event);
+
+        log.info("Game started in lobby {} by user {}. Session ID: {}, Frontend URL: {}",
+                command.lobbyId(), command.userId(), session.getId().uuid(), frontendUrl);
+
+        return StartGameResult.success(updatedLobby, session.getId().uuid(), frontendUrl);
     }
 
 }

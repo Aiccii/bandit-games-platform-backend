@@ -1,9 +1,9 @@
 package be.kdg.int5.banditbackend.common.security;
 
-
 import be.kdg.int5.banditbackend.common.config.KeycloakRealmRoleConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -21,24 +21,39 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
-
     /**
-     * this is spring security main component, we use it to limit which endpoints can be accessed,
-     * we also set the session as stateless and pass on the roles we retrieve from the keycloak jwt token converter
-     * @param http
-     * @return
-     * @throws Exception
+     * Spring Security filter chain with endpoint authorization rules.
+     * - Public: health checks, game catalog, swagger docs
+     * - Internal: game session endpoints (trusted network)
+     * - Admin: game/achievement creation
+     * - Authenticated: everything else
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable)
-                .cors(Customizer.withDefaults())
-                .authorizeHttpRequests((authorize) -> authorize
-                        .requestMatchers("/**").permitAll()
-                        .anyRequest().authenticated()
-                ).sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwtAuthenticationConverter()));
+            .csrf(AbstractHttpConfigurer::disable)
+            .cors(Customizer.withDefaults())
+            .authorizeHttpRequests(authorize -> authorize
+                // PUBLIC - No authentication required
+                .requestMatchers(HttpMethod.GET, "/api/sessions/health/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/all-games").permitAll()
+                .requestMatchers(HttpMethod.GET, "/games/{id}").permitAll()
+                .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+
+                // INTERNAL - Game services (trusted network)
+                .requestMatchers(HttpMethod.POST, "/api/sessions").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/sessions/*/moves").permitAll()
+
+                // ADMIN ONLY - Requires ADMIN role
+                .requestMatchers(HttpMethod.POST, "/create-game").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/create-game-achievement").hasRole("ADMIN")
+
+                // AUTHENTICATED - Everything else requires valid JWT
+                .anyRequest().authenticated()
+            )
+            .sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
+
         return http.build();
     }
 

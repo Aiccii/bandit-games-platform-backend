@@ -4,8 +4,10 @@ import java.util.UUID;
 
 public record GameCreatedMessage(
         UUID gameId,
-        String whitePlayer,
-        String blackPlayer,
+        UUID whitePlayerId,
+        String whitePlayerName,
+        UUID blackPlayerId,
+        String blackPlayerName,
         String currentFen,
         String status,
         String messageType,

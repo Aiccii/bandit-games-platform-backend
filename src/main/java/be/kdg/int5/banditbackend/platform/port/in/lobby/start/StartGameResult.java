@@ -8,15 +8,16 @@ public record StartGameResult(
         boolean success,
         Lobby lobby,
         UUID sessionId,
+        String frontendUrl,
         String failureReason
 ) {
 
-    public static StartGameResult success(Lobby lobby, UUID sessionId) {
-        return new StartGameResult(true, lobby, sessionId, null);
+    public static StartGameResult success(Lobby lobby, UUID sessionId, String frontendUrl) {
+        return new StartGameResult(true, lobby, sessionId, frontendUrl, null);
     }
 
     public static StartGameResult failure(String reason) {
-        return new StartGameResult(false, null, null, reason);
+        return new StartGameResult(false, null, null, null, reason);
     }
 
 }

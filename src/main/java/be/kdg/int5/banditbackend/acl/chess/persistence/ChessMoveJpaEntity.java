@@ -8,7 +8,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "chess_moves", schema = "bandit_chess")
+@Table(name = "chess_moves", schema = "bandit_chess",
+       uniqueConstraints = @UniqueConstraint(columnNames = {"chessGameSessionId", "moveNumber"}))
 @Getter
 @Setter
 public class ChessMoveJpaEntity {

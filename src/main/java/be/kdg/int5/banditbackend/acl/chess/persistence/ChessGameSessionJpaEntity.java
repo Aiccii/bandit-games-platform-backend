@@ -23,6 +23,11 @@ public class ChessGameSessionJpaEntity {
 
     private String blackPlayerName;
 
+    // Platform user IDs for participant mapping
+    private UUID whitePlayerUserId;
+
+    private UUID blackPlayerUserId;
+
     @Column(length = 100)
     private String currentFen;
 

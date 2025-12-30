@@ -18,8 +18,8 @@ public class ChessSessionTranslator {
         return new ChessGameSession(
                 message.gameId(),
                 platformGameId,
-                message.whitePlayer(),
-                message.blackPlayer(),
+                message.whitePlayerName(),
+                message.blackPlayerName(),
                 message.currentFen(),
                 ChessGameStatus.ACTIVE,
                 LocalDateTime.now()
@@ -27,8 +27,8 @@ public class ChessSessionTranslator {
     }
 
     public void updateFromUpdatedMessage(ChessGameSession session, GameUpdatedMessage message) {
-        session.setWhitePlayerName(message.whitePlayer());
-        session.setBlackPlayerName(message.blackPlayer());
+        session.setWhitePlayerName(message.whitePlayerName());
+        session.setBlackPlayerName(message.blackPlayerName());
         session.setCurrentFen(message.currentFen());
     }
 

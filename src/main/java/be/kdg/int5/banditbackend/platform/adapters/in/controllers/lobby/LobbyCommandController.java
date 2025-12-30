@@ -187,7 +187,7 @@ public class LobbyCommandController {
             return ResponseEntity.badRequest().body(reason);
         }
 
-        return ResponseEntity.ok(StartGameResponseDto.fromDomain(result.lobby(), result.sessionId()));
+        return ResponseEntity.ok(StartGameResponseDto.fromDomain(result.lobby(), result.sessionId(), result.frontendUrl()));
     }
 
     @Operation(

@@ -8,7 +8,7 @@ public record CreateGameRequest(
         int numberOfPlayers,
         String gameType,
         boolean hasAi,
-        List<String> aiLevels
-
+        List<String> aiLevels,
+        String frontendUrl
 ) {
 }
