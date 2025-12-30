@@ -1,93 +1,246 @@
-# Bandit_Backend
+# Bandit Platform Backend
 
+A Spring Boot gaming platform backend that provides game discovery, lobby management, friends system, and achievements tracking with support for external game integration.
 
+## Tech Stack
 
-## Getting started
+- **Framework**: Spring Boot 3.5.7 with Spring Modulith
+- **Database**: PostgreSQL 17
+- **Message Queue**: RabbitMQ 3.13
+- **Authentication**: Keycloak (OAuth2/OIDC SSO)
+- **Architecture**: Hexagonal Architecture (Ports & Adapters)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Features
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### Game Discovery
+- Browse all available games (`GET /all-games`)
+- View game details (`GET /games/{id}`)
+- Add games to favorites (`PUT /add-game-to-favourites`)
 
-## Add your files
+### Lobby System
+- Create public, private, or AI-only lobbies
+- Join/leave lobbies with real-time participant updates
+- Start games when minimum players reached
+- Invite friends to private lobbies
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+### Friends System
+- Send and receive friend requests
+- Accept/reject friend requests
+- View friendships and search users by email/username
+- Invite friends to game lobbies
+
+### Achievements
+- Game-defined achievements with criteria evaluation
+- Automatic unlock tracking based on game results
+- Supported criteria: `wins >= N`, `streak >= N`, `beat_hard_ai`, `min_moves_win`
+- Async evaluation via event listeners
+
+### External Game Integration (ACL)
+- Anti-Corruption Layer pattern for external games
+- RabbitMQ message-based communication
+- Game registration, session management, move translation
+- Chess integration as reference implementation
+
+## Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team6/bandit_backend.git
-git branch -M main
-git push -uf origin main
+src/main/java/be/kdg/int5/banditbackend/
+├── common/           # Shared components (security, config, events)
+├── platform/         # Platform module
+│   ├── domain/       # Domain entities (User, Game, Lobby, etc.)
+│   ├── port/         # Ports (use case interfaces)
+│   ├── core/         # Use case implementations
+│   └── adapters/     # Controllers, repositories, mappers
+├── game/             # Game session module
+│   ├── domain/       # Session, Move, GameStats
+│   ├── port/         # Game operation ports
+│   ├── core/         # Game logic use cases
+│   └── adapters/     # Game controllers, persistence
+└── acl/              # Anti-Corruption Layers
+    └── chess/        # Chess game ACL
 ```
 
-## Integrate with your tools
+## Prerequisites
 
-- [ ] [Set up project integrations](https://gitlab.com/kdg-ti/inf-curriculum/domain-integration/integration-5/2025-2026/team6/bandit_backend/-/settings/integrations)
+- Java 21
+- Docker & Docker Compose
+- Maven 3.9+
 
-## Collaborate with your team
+## Running Locally
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Using Docker Compose
 
-## Test and Deploy
+```bash
+cd infrastructure
+docker-compose up -d
+```
 
-Use the built-in continuous integration in GitLab.
+This starts:
+- PostgreSQL on port 5443 (mapped to 5432 internally)
+- RabbitMQ on port 5672 (management UI: 15672)
+- Keycloak on port 8180
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### Building the Application
 
-***
+```bash
+./mvnw clean compile
+```
 
-# Editing this README
+### Running Tests
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+```bash
+./mvnw test
+```
 
-## Suggestions for a good README
+## API Endpoints
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Games
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/all-games` | Get all available games |
+| GET | `/games/{id}` | Get game by ID |
+| POST | `/create-game` | Create new game (admin) |
+| PUT | `/add-game-to-favourites` | Add game to user favorites |
 
-## Name
-Choose a self-explaining name for your project.
+### Lobbies
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/games/{gameId}/lobbies` | Get available lobbies |
+| POST | `/users/{userId}/lobbies` | Create a lobby |
+| POST | `/lobbies/{id}/join` | Join a lobby |
+| POST | `/lobbies/{id}/leave` | Leave a lobby |
+| POST | `/api/lobbies/{id}/start` | Start game in lobby |
+| DELETE | `/api/lobbies/{id}` | Delete a lobby |
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Friends
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/my-friendships` | Get user's friendships |
+| POST | `/friend-requests` | Send friend request |
+| POST | `/accept-friend-request` | Accept friend request |
+| POST | `/reject-friend-request` | Reject friend request |
+| GET | `/users/search/email` | Search users by email |
+| GET | `/users/search/username` | Search users by username |
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Achievements
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/games/{gameId}/achievements` | Get game achievements |
+| GET | `/users/{userId}/games/{gameId}/achievements` | Get user achievement progress |
+| POST | `/games/{gameId}/achievements` | Create game achievement |
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Game Sessions
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/sessions` | Create game session |
+| GET | `/api/sessions/{id}/state` | Get session state |
+| POST | `/api/sessions/{id}/moves` | Make a move |
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Testing
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### Unit Tests
+Domain logic tests for Lobby, Session, FriendRequest, and AchievementCriteriaEvaluator.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```bash
+./mvnw test -Dtest="*Test"
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Integration Tests
+Full game flow tests using Testcontainers (PostgreSQL, RabbitMQ).
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### HTTP Tests
+Manual API tests available in `src/test/http/`:
+- `session-game-flow.http` - Complete game flow
+- `lobby-command.http` - Lobby operations
+- `friendship-command.http` - Friend operations
+- `game-achievement-command.http` - Achievement management
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## External Game Integration
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Registering a New Game
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Games can register via RabbitMQ by sending a `GameRegisteredMessage`:
 
-## License
-For open source projects, say how it is licensed.
+```json
+{
+  "gameId": "uuid",
+  "title": "Chess",
+  "description": "Classic chess",
+  "numberOfPlayers": 2,
+  "gameType": "STRATEGY",
+  "hasAi": false,
+  "aiLevels": [],
+  "frontendUrl": "http://chess-frontend:3001",
+  "achievements": [
+    {
+      "id": "uuid",
+      "name": "First Win",
+      "description": "Win your first game",
+      "criteria": "wins >= 1"
+    }
+  ]
+}
+```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### ACL Message Flow
+
+1. **Game Registration**: External game sends registration message
+2. **Session Creation**: Platform creates session, ACL translates for external game
+3. **Move Handling**: ACL translates moves between platform and game
+4. **Game Completion**: Results flow back through ACL for stats/achievements
+
+See `src/main/java/be/kdg/int5/banditbackend/acl/chess/` for implementation reference.
+
+## CI/CD Pipeline
+
+GitLab CI pipeline with three stages:
+
+1. **Compile**: Build validation
+2. **Test**: Run all tests with Docker-in-Docker
+3. **Package**: Build and push Docker image
+
+Quality gates include dependency scanning.
+
+## Configuration
+
+### Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `SPRING_DATASOURCE_URL` | PostgreSQL connection | `jdbc:postgresql://localhost:5432/kdg` |
+| `SPRING_RABBITMQ_HOST` | RabbitMQ host | `localhost` |
+| `KEYCLOAK_REALM` | Keycloak realm | `bandit-platform` |
+
+### Application Properties
+
+See `src/main/resources/application.properties` for full configuration.
+
+## Test Credentials
+
+### Keycloak Admin Console
+- URL: `http://localhost:8180`
+- Username: `admin`
+- Password: `admin`
+
+### Application Users (Realm: bandit-platform)
+
+| Username | Password | Role |
+|----------|----------|------|
+| admin | admin | admin, user |
+| testuser | password | user |
+| mario | password | user |
+| luigi | password | user |
+
+### Get Access Token
+```bash
+curl -X POST "http://localhost:8180/realms/bandit-platform/protocol/openid-connect/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "client_id=bandit-frontend" \
+  -d "username=admin" \
+  -d "password=admin" \
+  -d "grant_type=password"
+```
+
+## Authors
+
+Team 6 - KdG Integration 5 (2025-2026)
